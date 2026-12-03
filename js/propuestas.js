@@ -47,9 +47,12 @@ function propuestaDesfasada(q, p) {
   const s = snapshotDe(q), v = p.snapshot || {};
   return s.total !== v.total || JSON.stringify(s.items) !== JSON.stringify(v.items) || JSON.stringify(s.condiciones) !== JSON.stringify(v.condiciones) || (s.nota || '') !== (v.nota || '');
 }
-function propuestaUrl(p) { return new URL('aceptar.html?t=' + p.token, location.href).href; }
+// La página del cliente vive en el sitio oficial (no en la app interna): el enlace no muestra el nombre del sistema y
+// WhatsApp lo muestra como tarjeta con el logo. aceptar.html de esta app solo redirige para los enlaces anteriores.
+const ENLACE_BASE = 'https://salvarezdelfin-glitch.github.io/spazio-luce/c/';
+function propuestaUrl(p) { return ENLACE_BASE + '?t=' + p.token; }
 function mensajeEnlace(q, p) {
-  return `Hola ${q.client}, aquí puedes ver tu cotización ${q.folio} de Spazio Luce y aceptarla con un clic desde tu celular: ${propuestaUrl(p)}`;
+  return `Hola ${q.client} 👋\nTe comparto tu cotización ${q.folio} de Spazio Luce.\n\nRevísala y acéptala aquí:\n${propuestaUrl(p)}`;
 }
 
 async function propuestaAbrir(id) {
@@ -119,7 +122,7 @@ async function propuestaActualizar(q, p) {
   return true;
 }
 function mensajeDirecto(q, p) {
-  return `Hola ${q.client}, te comparto tu cotización ${q.folio} de Spazio Luce por ${fmtMoney(q.total)}. Aquí puedes verla, descargar el PDF y aceptarla con un clic: ${propuestaUrl(p)}`;
+  return `Hola ${q.client} 👋\nTe comparto tu cotización ${q.folio} de Spazio Luce por ${fmtMoney(q.total)}.\n\nRevísala, descarga el PDF y acéptala aquí:\n${propuestaUrl(p)}`;
 }
 async function propuestaMandarDirecto(id) {
   const q = cicloQ(id);
