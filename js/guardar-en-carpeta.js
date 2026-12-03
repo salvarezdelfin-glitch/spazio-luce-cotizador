@@ -403,7 +403,7 @@
     const aviso = lugar.carpeta
       ? ['El PDF ya quedó guardado en la carpeta: <b>' + lugar.carpeta + ' › ' + lugar.subcarpeta + '</b>', 'El archivo se llama <b>' + lugar.archivo + '</b>.', 'Para encontrarlo después: abre esa carpeta en tu computadora (por ejemplo <b>Documentos</b>). Cada cliente tiene su propia carpeta.']
       : ['El archivo se llama <b>' + lugar.archivo + '</b> y se guardó en la carpeta <b>Descargas</b> de tu computadora.', 'Para verlo rápido: en Chrome pulsa las teclas <b>Ctrl + J</b>. Sale la lista de lo que has descargado; pulsa <b>Mostrar en carpeta</b> junto al archivo.', 'Ya puedes mandarlo: pulsa el botón <b>Mandar por WhatsApp</b>.'];
-    window.mostrarGuia({ titulo: '✅ Listo, el PDF quedó guardado', pasos: aviso, botones: [{ texto: 'Entendido' }] });
+    window.mostrarGuia({ titulo: 'Listo, el PDF quedó guardado', pasos: aviso, botones: [{ texto: 'Entendido' }] });
   }
   async function guardarGuiado() {
     if (!ultimaCotizacion) return;
@@ -418,14 +418,14 @@
         }
         // Primera vez: se explica y se elige
         window.mostrarGuia({
-          titulo: '💾 ¿Dónde guardo tus cotizaciones?',
+          titulo: '¿Dónde guardo tus cotizaciones?',
           intro: 'Esto se elige <b>una sola vez</b>. Después, al pulsar «Guardar PDF», se guarda solo.',
           pasos: [
             '<b>Elegir una carpeta</b> (lo recomendado): por ejemplo <b>Documentos › Spazio Luce</b>. Ahí se crea una carpeta por cliente y siempre sabes dónde están.',
             '<b>Solo bajar el archivo</b>: se guarda en <b>Descargas</b>, sin elegir nada. Sirve para mandarlo ya.',
           ],
           botones: [
-            { texto: '📁 Elegir una carpeta', alHacerClic: async () => { window.cerrarGuia(); try { const r = await guardar(true); if (r) guiaGuardado(r); } catch (err) { if (!err || err.name !== 'AbortError') pintarEstado('No se pudo guardar: ' + (err && err.message || err)); } } },
+            { texto: 'Elegir una carpeta', alHacerClic: async () => { window.cerrarGuia(); try { const r = await guardar(true); if (r) guiaGuardado(r); } catch (err) { if (!err || err.name !== 'AbortError') pintarEstado('No se pudo guardar: ' + (err && err.message || err)); } } },
             { texto: '⬇️ Solo bajar el archivo', alHacerClic: async () => { window.cerrarGuia(); await bajarPdf(); guiaGuardado({ archivo }); } },
           ],
         });
@@ -458,7 +458,7 @@
     btnGuardar.id = 'btnGuardarCarpeta';
     btnGuardar.className = 'btn-accent-sm';
     btnGuardar.className = 'btn-accent-sm recibo-grande';
-    btnGuardar.textContent = '💾 Guardar PDF';
+    btnGuardar.textContent = 'Guardar PDF';
     btnGuardar.title = 'Guarda el PDF de esta cotización';
     btnGuardar.onclick = () => guardarGuiado();
     if (!SOPORTADO) {   // iPad, Safari, Firefox: solo se baja el archivo

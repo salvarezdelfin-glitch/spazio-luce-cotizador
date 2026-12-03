@@ -130,7 +130,7 @@ function mostrarAvisoVersion(nueva) {
   if (document.getElementById('avisoVersion')) return;
   const a = document.createElement('div');
   a.id = 'avisoVersion'; a.className = 'aviso-version';
-  a.innerHTML = '<span>🔄 Hay una versión nueva de la app' + (nueva ? ' (' + nueva.replace(/</g, '') + ')' : '') + '. Guarda lo que estés haciendo y actualiza.</span>' +
+  a.innerHTML = '<span>Hay una versión nueva de la app' + (nueva ? ' (' + nueva.replace(/</g, '') + ')' : '') + '. Guarda lo que estés haciendo y actualiza.</span>' +
     '<button class="btn-accent-sm" onclick="forzarActualizacion()">Actualizar ahora</button>' +
     '<button class="link-btn" onclick="this.parentNode.remove()">Después</button>';
   document.body.appendChild(a);

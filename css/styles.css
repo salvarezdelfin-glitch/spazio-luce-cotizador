@@ -611,3 +611,6 @@
   .logo-wrap { background: transparent !important; padding: 0 !important; border-radius: 0 !important; margin-bottom: 22px; }
   .card h1 { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; letter-spacing: -.01em; }
   .card .sub { line-height: 1.5; }
+
+  .sev { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .sev-rojo { background: var(--red); } .sev-amarillo { background: var(--gold); }

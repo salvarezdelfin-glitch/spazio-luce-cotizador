@@ -182,7 +182,7 @@ function cicloMasTarde(id) {
   if (!q) return;
   const fijar = async (iso) => { cicloCerrarModal(); if (await cicloPatch(id, { proximo_contacto: iso })) showToast('Te aviso el ' + fmtFechaCorta(iso)); };
   cicloModal({
-    titulo: '⏰ Avísame después', sub: `${escapeHtml(q.client)} · ${escapeHtml(q.folio)}`,
+    titulo: 'Avísame después', sub: `${escapeHtml(q.client)} · ${escapeHtml(q.folio)}`,
     html: `<p class="ciclo-p">¿Cuándo quieres que te recuerde darle seguimiento?</p>
       <div class="ciclo-rapidos">
         <button class="btn-ghost-sm" id="cicloR3">En 3 días</button>
@@ -207,7 +207,7 @@ function cicloGanada(id) {
   const sugerido = Math.round((Number(q.total) || 0) * 0.5 * 100) / 100;
   const yaObra = typeof obraDeCotizacion === 'function' && obraDeCotizacion(id);
   cicloModal({
-    titulo: '✅ ¡Se ganó!', sub: `${escapeHtml(q.client)} · ${escapeHtml(q.folio)} · ${fmtMoney(q.total)}`,
+    titulo: '¡Se ganó!', sub: `${escapeHtml(q.client)} · ${escapeHtml(q.folio)} · ${fmtMoney(q.total)}`,
     html: yaObra ? '<p class="ciclo-p">Esta cotización ya lleva sus cobros y gastos. Solo se marcará como ganada.</p>' : `
       <p class="ciclo-p">Se marca como ganada y se abre su cuenta para llevar lo que cobras y lo que gastas.</p>
       <div class="field"><label>¿Ya te dio anticipo? Monto recibido (si no, déjalo vacío)</label>
@@ -224,7 +224,7 @@ function cicloGanada(id) {
         await cicloCerrarHermanas(id);
         if (yaObra) { cicloRefrescarVistas(); showToast('Marcada como ganada'); return; }
         const obra = await crearObraDeCotizacion(cicloQ(id), { anticipo: monto, metodo });
-        if (obra) { showToast('¡Ganada! Anota lo que te paguen con 💵 Cobré'); cicloRefrescarVistas(); }
+        if (obra) { showToast('¡Ganada! Anota lo que te paguen con Cobré'); cicloRefrescarVistas(); }
       } },
       { texto: 'Cancelar', clase: 'link-btn', fn: cicloCerrarModal },
     ],
@@ -234,7 +234,7 @@ function cicloPerdida(id) {
   const q = cicloQ(id);
   if (!q) return;
   cicloModal({
-    titulo: '❌ Se perdió', sub: `${escapeHtml(q.client)} · ${escapeHtml(q.folio)} · ${fmtMoney(q.total)}`,
+    titulo: 'Se perdió', sub: `${escapeHtml(q.client)} · ${escapeHtml(q.folio)} · ${fmtMoney(q.total)}`,
     html: `<p class="ciclo-p">Anotar por qué se perdió sirve para mejorar los precios y la forma de cotizar.</p>
       <div class="field"><label>Motivo</label><div class="input-wrap"><select id="cicloMotivo">${cicloOpciones(MOTIVOS_PERDIDA)}</select></div></div>
       <div class="field"><label>Algo más (opcional)</label><div class="input-wrap"><input id="cicloMotivoNota" placeholder="Ej. Otro le dio $8,000 menos" maxlength="300" /></div></div>`,
@@ -276,7 +276,7 @@ function cicloConteos(lista) {
 }
 function cicloEstadoTexto(q) {
   const e = cicloEtapa(q);
-  if (e === 'pormandar') return '⚠️ Todavía no la has mandado al cliente';
+  if (e === 'pormandar') return 'Todavía no la has mandado al cliente';
   if (e === 'ganada') return 'Cierre: ' + (q.fecha_cierre ? fmtFechaCorta(q.fecha_cierre) : (q.fecha_pago ? fmtFechaCorta(q.fecha_pago) : 'ganada'));
   if (e === 'perdida') return 'Motivo: ' + escapeHtml(q.motivo_perdido || 'sin anotar');
   const partes = [];
@@ -288,25 +288,25 @@ function cicloEstadoTexto(q) {
 }
 function cicloBotonesFila(q) {
   const e = cicloEtapa(q);
-  const abrir = `<button class="btn-ghost-sm" title="Abre la cotización y el PDF; desde ahí la mandas o la guardas" onclick="reprintQuote(${q.id})">📄 Abrir / mandar PDF</button>`;
+  const abrir = `<button class="btn-ghost-sm" title="Abre la cotización y el PDF; desde ahí la mandas o la guardas" onclick="reprintQuote(${q.id})">Abrir / mandar PDF</button>`;
   if (e === 'pormandar') {
-    return `<button class="btn-accent-sm" style="width:auto;" onclick="reprintQuote(${q.id})">📲 Mandar al cliente</button>
+    return `<button class="btn-accent-sm" style="width:auto;" onclick="reprintQuote(${q.id})">Mandar al cliente</button>
       <button class="btn-ghost-sm" onclick="cicloMarcarEnviada(cicloQ(${q.id}), 'Otro')" title="Si ya se la diste en persona o por otro medio">Ya se la mandé</button>
-      <button class="btn-ghost-sm" onclick="propuestaAbrir(${q.id})" title="Un enlace para que el cliente vea su cotización y la acepte desde el celular">🔗 Enlace para que la acepte</button>
-      <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">➕ Otra opción</button>`;
+      <button class="btn-ghost-sm" onclick="propuestaAbrir(${q.id})" title="Un enlace para que el cliente vea su cotización y la acepte desde el celular">Enlace para que la acepte</button>
+      <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">Otra opción</button>`;
   }
   if (e === 'espera') {
     const toca = cicloToca(q);
-    return `<button class="${toca ? 'btn-accent-sm' : 'btn-ghost-sm'}" style="${toca ? 'width:auto;' : ''}" onclick="cicloSeguir(${q.id})">📲 Dar seguimiento</button>
-      <button class="btn-ghost-sm" onclick="cicloGanada(${q.id})">✅ Se ganó</button>
-      <button class="btn-ghost-sm" onclick="cicloPerdida(${q.id})">❌ Se perdió</button>
-      <button class="btn-ghost-sm" onclick="cicloYaHable(${q.id})" title="Anotar que ya hablaste con el cliente">📞 Ya le hablé</button>
-      <button class="btn-ghost-sm" onclick="cicloMasTarde(${q.id})">⏰ Después</button>
-      <button class="btn-ghost-sm" onclick="propuestaAbrir(${q.id})" title="Un enlace para que el cliente vea su cotización y la acepte desde el celular">🔗 Enlace para que la acepte</button>
-      <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">➕ Otra opción</button>${abrir}`;
+    return `<button class="${toca ? 'btn-accent-sm' : 'btn-ghost-sm'}" style="${toca ? 'width:auto;' : ''}" onclick="cicloSeguir(${q.id})">Dar seguimiento</button>
+      <button class="btn-ghost-sm" onclick="cicloGanada(${q.id})">Se ganó</button>
+      <button class="btn-ghost-sm" onclick="cicloPerdida(${q.id})">Se perdió</button>
+      <button class="btn-ghost-sm" onclick="cicloYaHable(${q.id})" title="Anotar que ya hablaste con el cliente">Ya le hablé</button>
+      <button class="btn-ghost-sm" onclick="cicloMasTarde(${q.id})">Después</button>
+      <button class="btn-ghost-sm" onclick="propuestaAbrir(${q.id})" title="Un enlace para que el cliente vea su cotización y la acepte desde el celular">Enlace para que la acepte</button>
+      <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">Otra opción</button>${abrir}`;
   }
   if (e === 'ganada') return obraBotonCotizacionHtml(q) + abrir;
-  return `<button class="btn-ghost-sm" onclick="cicloReabrir(${q.id})">↩ Reabrir</button>${abrir}`;
+  return `<button class="btn-ghost-sm" onclick="cicloReabrir(${q.id})">Reabrir</button>${abrir}`;
 }
 function cicloFilaHtml(q) {
   const e = cicloEtapa(q);
@@ -336,7 +336,7 @@ function renderCiclo(sinReconstruir) {
   const chipsHtml = chips.map(([k, t]) => `<button class="ciclo-chip${cicloFiltro === k ? ' activo' : ''}" onclick="cicloSetFiltro('${k}')">${t} <b>${cnt[k]}</b></button>`).join('');
   const lista = cicloFiltrar(todas);
   const filas = lista.length ? lista.map(cicloFilaHtml).join('')
-    : `<div class="empty-state">${cicloFiltro === 'accion' && todas.length ? '✅ No hay nada pendiente por hacer. ¡Todo al día!' : 'No hay cotizaciones en esta lista.'}</div>`;
+    : `<div class="empty-state">${cicloFiltro === 'accion' && todas.length ? 'No hay nada pendiente por hacer. ¡Todo al día!' : 'No hay cotizaciones en esta lista.'}</div>`;
   if (sinReconstruir && document.getElementById('cicloLista')) {
     document.getElementById('cicloLista').innerHTML = filas;
     document.getElementById('cicloChips').innerHTML = chipsHtml;
@@ -347,8 +347,8 @@ function renderCiclo(sinReconstruir) {
       <div><h2>Mis cotizaciones</h2><div class="sub">Todas están aquí. Cada una dice en qué paso va y qué sigue.</div></div>
       <button class="btn-accent-sm" onclick="showView('cotizador')">+ Nueva cotización</button>
     </div>
-    <div class="ciclo-aviso">📂 <b>¿No encuentras el archivo PDF en la computadora? No hace falta buscarlo.</b> Busca aquí al cliente y pulsa <b>Abrir / mandar PDF</b>: el PDF se vuelve a hacer al momento, igualito, y desde ahí lo mandas por WhatsApp o lo guardas.</div>
-    <div class="input-wrap ciclo-buscar"><input id="cicloBuscar" type="search" placeholder="🔍 Buscar por nombre del cliente, folio o teléfono" value="${escapeHtml(cicloBusqueda)}" oninput="cicloBuscar(this.value)" /></div>
+    <div class="ciclo-aviso"><b>¿No encuentras el archivo PDF en la computadora? No hace falta buscarlo.</b> Busca aquí al cliente y pulsa <b>Abrir / mandar PDF</b>: el PDF se vuelve a hacer al momento, igualito, y desde ahí lo mandas por WhatsApp o lo guardas.</div>
+    <div class="input-wrap ciclo-buscar"><input id="cicloBuscar" type="search" placeholder="Buscar por nombre del cliente, folio o teléfono" value="${escapeHtml(cicloBusqueda)}" oninput="cicloBuscar(this.value)" /></div>
     <div class="ciclo-chips" id="cicloChips">${chipsHtml}</div>
     <div id="cicloLista">${filas}</div>`;
 }
@@ -366,15 +366,15 @@ function renderHoy(cotizaciones) {
   if (!panel) return;
   panel.classList.remove('hidden');
   const porMandar = cotizaciones.filter(q => cicloEtapa(q) === 'pormandar').map(q =>
-    hoyFila(q, 'hecha ' + fmtFechaCorta(q.fecha), `<button class="btn-accent-sm" style="width:auto;" onclick="reprintQuote(${q.id})">📲 Mandar</button>`));
+    hoyFila(q, 'hecha ' + fmtFechaCorta(q.fecha), `<button class="btn-accent-sm" style="width:auto;" onclick="reprintQuote(${q.id})">Mandar</button>`));
   const seguir = cotizaciones.filter(cicloToca).sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0)).map(q =>
     hoyFila(q, `<span class="pill-seguir">${cicloSeg(q).length ? 'último contacto hace ' + cicloDias(cicloUltimoToque(q)) + ' d' : 'hace ' + cicloDias(q.fecha) + ' días sin respuesta'}</span>`,
-      `<button class="btn-accent-sm" style="width:auto;" onclick="cicloSeguir(${q.id})">📲 Escribirle</button><button class="btn-ghost-sm" onclick="cicloGanada(${q.id})">✅ Ganó</button><button class="btn-ghost-sm" onclick="cicloPerdida(${q.id})">❌ Perdió</button>`));
+      `<button class="btn-accent-sm" style="width:auto;" onclick="cicloSeguir(${q.id})">Escribirle</button><button class="btn-ghost-sm" onclick="cicloGanada(${q.id})">Ganó</button><button class="btn-ghost-sm" onclick="cicloPerdida(${q.id})">Perdió</button>`));
   const ganadasSinObra = cotizaciones.filter(q => cicloEtapa(q) === 'ganada' && !q.obra_omitida && !obraDeCotizacion(q.id)).map(q =>
-    hoyFila(q, 'ganada, falta llevar sus cobros', `<button class="btn-accent-sm" style="width:auto;" onclick="ofrecerCrearObra(${q.id})">💰 Llevar cobros</button><button class="btn-ghost-sm" title="Fue solo venta de material, no necesita llevar cobros y gastos" onclick="obraOmitir(${q.id})">Solo venta</button>`));
+    hoyFila(q, 'ganada, falta llevar sus cobros', `<button class="btn-accent-sm" style="width:auto;" onclick="ofrecerCrearObra(${q.id})">Llevar cobros</button><button class="btn-ghost-sm" title="Fue solo venta de material, no necesita llevar cobros y gastos" onclick="obraOmitir(${q.id})">Solo venta</button>`));
   const porCobrar = typeof obrasPorCobrar === 'function' ? obrasPorCobrar() : [];
   const aceptadas = typeof propuestaAceptada === 'function' ? cotizaciones.filter(q => cicloEtapa(q) === 'espera' && propuestaAceptada(q)).map(q =>
-    hoyFila(q, '🎉 el cliente la aceptó con el enlace', `<button class="btn-accent-sm" style="width:auto;" onclick="cicloGanada(${q.id})">✅ Confirmar: se ganó</button>`)) : [];
+    hoyFila(q, 'el cliente la aceptó con el enlace', `<button class="btn-accent-sm" style="width:auto;" onclick="cicloGanada(${q.id})">Confirmar: se ganó</button>`)) : [];
   const grupos = [
     hoyGrupo('El cliente aceptó', aceptadas),
     hoyGrupo('Por mandar al cliente', porMandar),
@@ -383,8 +383,8 @@ function renderHoy(cotizaciones) {
     hoyGrupo('Por cobrar', porCobrar),
   ].join('');
   panel.innerHTML = `<h3>Qué hacer hoy</h3>
-    ${grupos || '<div class="empty-state">✅ Todo al día. No hay nada pendiente por hacer hoy.</div>'}
-    <div style="margin-top:12px;"><button class="btn-ghost-sm" onclick="showView('ciclo')">📂 Ver todas mis cotizaciones</button></div>`;
+    ${grupos || '<div class="empty-state">Todo al día. No hay nada pendiente por hacer hoy.</div>'}
+    <div style="margin-top:12px;"><button class="btn-ghost-sm" onclick="showView('ciclo')">Ver todas mis cotizaciones</button></div>`;
 }
 
 // ---------- En la pantalla "Cotización lista": estado y siguiente paso ----------
@@ -404,17 +404,17 @@ function alMostrarReciboCiclo(quote) {
   if (!q) { el.innerHTML = ''; return; }
   const mandada = !!q.enviada_at;
   el.innerHTML = `<div class="recibo-ciclo-estado">${mandada
-      ? `✅ <b>Mandada</b> el ${fmtFechaCorta(q.enviada_at)}${q.canal_envio ? ' por ' + escapeHtml(q.canal_envio) : ''}. Te aviso cuándo darle seguimiento.`
-      : '⚠️ <b>Todavía no se ha mandado.</b> Cuando se la mandes, la app lo anota sola; si se la diste en persona, pulsa «Ya se la mandé».'}
+      ? `<b>Mandada</b> el ${fmtFechaCorta(q.enviada_at)}${q.canal_envio ? ' por ' + escapeHtml(q.canal_envio) : ''}. Te aviso cuándo darle seguimiento.`
+      : '<b>Todavía no se ha mandado.</b> Cuando se la mandes, la app lo anota sola; si se la diste en persona, pulsa «Ya se la mandé».'}
     </div>
     ${typeof margenInternoHtml === 'function' ? margenInternoHtml(q) : ''}
     <div class="recibo-ciclo-botones">
-      <button class="btn-accent-sm" style="width:auto;" onclick="propuestaMandarDirecto(${q.id})" title="Abre WhatsApp con el mensaje y un enlace donde el cliente ve la cotización, descarga el PDF y la acepta. Sin adjuntar nada.">⚡ Mandar directo por WhatsApp (enlace + PDF)</button>
+      <button class="btn-accent-sm" style="width:auto;" onclick="propuestaMandarDirecto(${q.id})" title="Abre WhatsApp con el mensaje y un enlace donde el cliente ve la cotización, descarga el PDF y la acepta. Sin adjuntar nada.">Mandar directo por WhatsApp (enlace + PDF)</button>
       ${mandada ? '' : `<button class="btn-ghost-sm" onclick="cicloMarcarEnviada(cicloQ(${q.id}), 'Otro')">✔ Ya se la mandé</button>`}
-      <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">➕ Otra opción</button>
-      <button class="btn-ghost-sm" onclick="propuestaAbrir(${q.id})" title="Un enlace para que el cliente vea su cotización y la acepte desde el celular">🔗 Enlace para que la acepte</button>
-      <button class="btn-ghost-sm" onclick="showView('ciclo')">📂 Ir a Mis cotizaciones</button>
-      ${typeof guardarComoPlantilla === 'function' && (q.items || []).some(it => it && it.section) ? `<button class="btn-ghost-sm" onclick="guardarComoPlantilla(${q.id})">📑 Guardar como plantilla</button>` : ''}
+      <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">Otra opción</button>
+      <button class="btn-ghost-sm" onclick="propuestaAbrir(${q.id})" title="Un enlace para que el cliente vea su cotización y la acepte desde el celular">Enlace para que la acepte</button>
+      <button class="btn-ghost-sm" onclick="showView('ciclo')">Ir a Mis cotizaciones</button>
+      ${typeof guardarComoPlantilla === 'function' && (q.items || []).some(it => it && it.section) ? `<button class="btn-ghost-sm" onclick="guardarComoPlantilla(${q.id})">Guardar como plantilla</button>` : ''}
     </div>`;
 }
 (function enlazarRecibo() {
@@ -447,16 +447,16 @@ function revisionProblemas() {
     boton: `<button class="btn-ghost-sm" onclick="cicloPedirTelefono(${q.id})">Agregar teléfono</button>` }));
   cots.filter(q => !(Number(q.total) > 0)).forEach(q => items.push({
     grave: 1, texto: `<b>${escapeHtml(q.client)}</b> (${escapeHtml(q.folio)}) tiene total $0: revisa si los precios se leyeron bien.`,
-    boton: `<button class="btn-ghost-sm" onclick="editQuote(${q.id})">✏️ Revisar</button>` }));
+    boton: `<button class="btn-ghost-sm" onclick="editQuote(${q.id})">Revisar</button>` }));
   cots.filter(q => cicloEtapa(q) === 'ganada' && !q.obra_omitida && !obraDeCotizacion(q.id)).forEach(q => items.push({
     grave: 1, texto: `<b>${escapeHtml(q.client)}</b> (${escapeHtml(q.folio)}) está ganada pero no lleva sus cobros: no se sabe cuánto falta por cobrar.`,
-    boton: `<button class="btn-ghost-sm" onclick="ofrecerCrearObra(${q.id})">💰 Llevar cobros</button>` }));
+    boton: `<button class="btn-ghost-sm" onclick="ofrecerCrearObra(${q.id})">Llevar cobros</button>` }));
   obras.filter(o => obraResumen(o).total > 0 && obraResumen(o).saldo <= 0.5 && !gastos.some(g => g.obra_id === o.id)).forEach(o => items.push({
     grave: 1, texto: `El trabajo de <b>${escapeHtml(o.cliente)}</b> ya se cobró completo y no tiene gastos anotados: sin costos no se sabe si ganaron dinero.`,
-    boton: `<button class="btn-ghost-sm" onclick="cuentaTrabajoAbrir(${o.id})">💰 Cobros y gastos</button>` }));
+    boton: `<button class="btn-ghost-sm" onclick="cuentaTrabajoAbrir(${o.id})">Cobros y gastos</button>` }));
   cots.filter(q => cicloEtapa(q) === 'espera' && cicloDias(q.fecha) > 30 && !q.proximo_contacto).forEach(q => items.push({
     grave: 0, texto: `<b>${escapeHtml(q.client)}</b> (${escapeHtml(q.folio)}, ${fmtMoney(q.total)}) lleva ${cicloDias(q.fecha)} días sin resolverse: ¿se ganó o se perdió?`,
-    boton: `<button class="btn-ghost-sm" onclick="cicloGanada(${q.id})">✅ Se ganó</button><button class="btn-ghost-sm" onclick="cicloPerdida(${q.id})">❌ Se perdió</button>` }));
+    boton: `<button class="btn-ghost-sm" onclick="cicloGanada(${q.id})">Se ganó</button><button class="btn-ghost-sm" onclick="cicloPerdida(${q.id})">Se perdió</button>` }));
   const grupos = {};
   clientes.forEach(c => { const k = dirNorm(c.name).replace(/\b(sr|sra|srita|ing|arq|lic|don|dona)\b\.?,?/g, '').replace(/[^a-z0-9]/g, ''); (grupos[k] = grupos[k] || []).push(c); });
   Object.values(grupos).filter(g => g.length > 1).forEach(g => items.push({
@@ -476,9 +476,9 @@ function renderRevision() {
   cont.innerHTML = `
     <div class="topbar"><div><h2>Revisar datos</h2><div class="sub">Lo que falta o se ve raro. La app <b>no cambia nada sola</b>: tú decides qué arreglar.</div></div></div>
     <div class="panel">
-      ${p.length ? `<div class="revision-resumen">${graves ? `<b>${graves}</b> cosa${graves > 1 ? 's' : ''} importante${graves > 1 ? 's' : ''} por arreglar` : '✅ Nada importante pendiente'} · ${p.length - graves} sugerencia${p.length - graves === 1 ? '' : 's'}</div>` : ''}
-      ${p.length ? p.map(x => `<div class="quote-row"><div class="revision-txt">${x.grave ? '🔴' : '🟡'} ${x.texto}</div><div class="quote-row-actions">${x.boton}</div></div>`).join('')
-        : '<div class="empty-state">✅ Todo en orden. Los datos están completos.</div>'}
+      ${p.length ? `<div class="revision-resumen">${graves ? `<b>${graves}</b> cosa${graves > 1 ? 's' : ''} importante${graves > 1 ? 's' : ''} por arreglar` : 'Nada importante pendiente'} · ${p.length - graves} sugerencia${p.length - graves === 1 ? '' : 's'}</div>` : ''}
+      ${p.length ? p.map(x => `<div class="quote-row"><div class="revision-txt"><span class="sev ${x.grave ? 'sev-rojo' : 'sev-amarillo'}"></span> ${x.texto}</div><div class="quote-row-actions">${x.boton}</div></div>`).join('')
+        : '<div class="empty-state">Todo en orden. Los datos están completos.</div>'}
     </div>
     <div class="panel" style="margin-top:16px;"><h3>Margen mínimo</h3><p class="ciclo-p">La app avisa (solo a ustedes) cuando una cotización deja menos de este margen. Súbanlo o bájenlo conforme vayan corrigiendo precios.</p>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><div class="input-wrap" style="max-width:120px;"><input id="margenMinInput" type="number" min="1" max="99" value="${MARGEN_MINIMO}" /></div><span>%</span><button class="btn-accent-sm" style="width:auto;" onclick="guardarMargenMinimo()">Guardar</button></div></div>`;

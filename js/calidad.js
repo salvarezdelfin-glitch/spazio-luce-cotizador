@@ -52,9 +52,9 @@ function revisarImportado(tipo) {
   const prob = problemasRenglones(rows.map(r => Object.assign({}, r, { importe: r.qty * r.price })));
   if (!prob.length) { showToast(`Se leyeron ${rows.length} renglones por ${fmtMoney(total)}. Revísalos antes de generar.`); return; }
   cicloModal({
-    titulo: '🔎 Revisa lo que se leyó', sub: `${rows.length} renglones · suma ${fmtMoney(total)}`,
+    titulo: 'Revisa lo que se leyó', sub: `${rows.length} renglones · suma ${fmtMoney(total)}`,
     html: `<p class="ciclo-p">Todo se leyó, pero estos renglones se ven raros. Corrígelos en la lista antes de generar la cotización:</p>
-      ${prob.slice(0, 10).map(p => `<div class="quote-row"><div class="revision-txt"><b>Renglón ${p.n}</b> · ${escapeHtml(p.nombre)}<br><span class="quote-meta">⚠️ ${escapeHtml(p.aviso)}</span></div></div>`).join('')}
+      ${prob.slice(0, 10).map(p => `<div class="quote-row"><div class="revision-txt"><b>Renglón ${p.n}</b> · ${escapeHtml(p.nombre)}<br><span class="quote-meta">${escapeHtml(p.aviso)}</span></div></div>`).join('')}
       ${prob.length > 10 ? `<p class="ciclo-p">…y ${prob.length - 10} más.</p>` : ''}`,
     botones: [{ texto: 'Entendido, los reviso', fn: cicloCerrarModal }],
   });
@@ -88,7 +88,7 @@ function cicloNuevaOpcion(id) {
   const letra = 'ABCDEFGHIJ'.split('').find(l => !usadas.has(l));
   if (!letra) { showToast('Ya hay demasiadas opciones de esta cotización'); return; }
   cicloModal({
-    titulo: `➕ Crear la opción ${letra}`, sub: `${escapeHtml(q.client)} · ${escapeHtml(cicloBaseFolio(q.folio))}`,
+    titulo: `Crear la opción ${letra}`, sub: `${escapeHtml(q.client)} · ${escapeHtml(cicloBaseFolio(q.folio))}`,
     html: `<p class="ciclo-p">Se copia esta cotización completa como <b>opción ${letra}</b> (folio ${escapeHtml(cicloBaseFolio(q.folio))}-${letra}) y se abre para que cambies lo que quieras: otro producto, otro precio, otra marca…
       Cada opción tiene su propio PDF. En Mis cotizaciones se ven juntas y el seguimiento se hace una sola vez.</p>`,
     botones: [
@@ -154,7 +154,7 @@ function margenInternoHtml(q) {
   if (m.margen == null || m.cobertura < 0.3) return '';
   const pct = Math.round(m.margen * 100);
   const cls = pct >= MARGEN_MINIMO ? 'ok' : pct >= MARGEN_MINIMO - 8 ? 'medio' : 'mal';
-  return `<div class="margen-interno margen-${cls}">💡 <b>Margen interno estimado: ${pct} %</b> (meta ${MARGEN_MINIMO} %) · ganarías unos ${fmtMoney(m.venta - m.costo)} sin IVA.
+  return `<div class="margen-interno margen-${cls}"><b>Margen interno estimado: ${pct} %</b> (meta ${MARGEN_MINIMO} %) · ganarías unos ${fmtMoney(m.venta - m.costo)} sin IVA.
     <small>Solo lo ven ustedes: no sale en el PDF. Calculado con el ${Math.round(m.cobertura * 100)} % de la cotización (productos con costo conocido).${pct < MARGEN_MINIMO ? ' Está por debajo de la meta: revisa el precio antes de mandarla.' : ''}</small></div>`;
 }
 async function cargarMargenMinimo() {

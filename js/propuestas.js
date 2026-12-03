@@ -52,7 +52,7 @@ function propuestaDesfasada(q, p) {
 const ENLACE_BASE = 'https://salvarezdelfin-glitch.github.io/spazio-luce/c/';
 function propuestaUrl(p) { return ENLACE_BASE + '?t=' + p.token; }
 function mensajeEnlace(q, p) {
-  return `Hola ${q.client} 👋\nTe comparto tu cotización ${q.folio} de Spazio Luce.\n\nRevísala y acéptala aquí:\n${propuestaUrl(p)}`;
+  return `Hola ${q.client} \nTe comparto tu cotización ${q.folio} de Spazio Luce.\n\nRevísala y acéptala aquí:\n${propuestaUrl(p)}`;
 }
 
 async function propuestaAbrir(id) {
@@ -74,22 +74,22 @@ function propuestaMostrar(id) {
   const desfasada = propuestaDesfasada(q, p);
   const url = propuestaUrl(p);
   cicloModal({
-    titulo: '🔗 Enlace para que el cliente la acepte', sub: `${escapeHtml(q.client)} · ${escapeHtml(q.folio)} · ${fmtMoney(q.total)}`,
-    html: `${desfasada ? `<div class="ciclo-aviso">⚠️ La cotización cambió después de crear este enlace: el cliente vería la <b>versión anterior</b>. Pulsa «Actualizar enlace» antes de mandarlo.</div>` : ''}
-      ${p.aceptada_at ? `<div class="ciclo-aviso">🎉 <b>${escapeHtml(p.aceptada_nombre || 'El cliente')}</b> aceptó esta cotización el ${fmtFechaCorta(p.aceptada_at)}. Confirma con «Se ganó» en Mis cotizaciones.</div>` : ''}
+    titulo: 'Enlace para que el cliente la acepte', sub: `${escapeHtml(q.client)} · ${escapeHtml(q.folio)} · ${fmtMoney(q.total)}`,
+    html: `${desfasada ? `<div class="ciclo-aviso">La cotización cambió después de crear este enlace: el cliente vería la <b>versión anterior</b>. Pulsa «Actualizar enlace» antes de mandarlo.</div>` : ''}
+      ${p.aceptada_at ? `<div class="ciclo-aviso"><b>${escapeHtml(p.aceptada_nombre || 'El cliente')}</b> aceptó esta cotización el ${fmtFechaCorta(p.aceptada_at)}. Confirma con «Se ganó» en Mis cotizaciones.</div>` : ''}
       <p class="ciclo-p">El cliente abre este enlace en su celular, ve su cotización y pulsa <b>Acepto</b>. No ve costos ni márgenes. Vence el ${fmtFechaCorta(p.expira_at)}.</p>
       <div class="input-wrap"><input id="propUrl" readonly value="${escapeHtml(url)}" onclick="this.select()" /></div>
       <p class="quote-meta" style="margin-top:8px;">Visto ${p.vistas || 0} ${p.vistas === 1 ? 'vez' : 'veces'}${p.ultima_vista ? ' · última: ' + fmtFechaCorta(p.ultima_vista) : ''}</p>`,
     botones: [
       desfasada
         ? { texto: 'Actualizar enlace', fn: async () => { cicloCerrarModal(); if (await propuestaActualizar(q, p)) showToast('Enlace actualizado'); propuestaMostrar(id); } }
-        : { texto: '📲 Mandar por WhatsApp', fn: () => {
+        : { texto: 'Mandar por WhatsApp', fn: () => {
             const tel = waPhone(q.phone);
             window.open(`https://wa.me/${tel.length >= 10 ? tel : ''}?text=${encodeURIComponent(mensajeEnlace(q, p))}`, '_blank');
             cicloMarcarEnviada(q, 'WhatsApp (enlace)');
           } },
-      { texto: '📋 Copiar enlace', clase: 'btn-ghost-sm', fn: async () => { try { await navigator.clipboard.writeText(url); showToast('Enlace copiado'); } catch (e) { document.getElementById('propUrl').select(); showToast('Selecciónalo y pulsa Ctrl + C'); } } },
-      { texto: '🚫 Desactivar enlace', clase: 'btn-ghost-sm', fn: async () => {
+      { texto: 'Copiar enlace', clase: 'btn-ghost-sm', fn: async () => { try { await navigator.clipboard.writeText(url); showToast('Enlace copiado'); } catch (e) { document.getElementById('propUrl').select(); showToast('Selecciónalo y pulsa Ctrl + C'); } } },
+      { texto: 'Desactivar enlace', clase: 'btn-ghost-sm', fn: async () => {
         if (!confirm('¿Desactivar este enlace? El cliente ya no podrá verla, descargarla ni aceptarla con él.')) return;
         if (await sbUpdate('propuestas', p.id, { revocada: true })) {
           fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET_PDF}/${p.token}.pdf`, { method: 'DELETE', headers: sbHeaders() }).catch(() => {}); await cargarPropuestas(); cicloCerrarModal(); showToast('Enlace desactivado'); cicloRefrescarVistas(); } else showToast('No se pudo desactivar, revisa tu conexión');
@@ -122,7 +122,7 @@ async function propuestaActualizar(q, p) {
   return true;
 }
 function mensajeDirecto(q, p) {
-  return `Hola ${q.client} 👋\nTe comparto tu cotización ${q.folio} de Spazio Luce por ${fmtMoney(q.total)}.\n\nRevísala, descarga el PDF y acéptala aquí:\n${propuestaUrl(p)}`;
+  return `Hola ${q.client} \nTe comparto tu cotización ${q.folio} de Spazio Luce por ${fmtMoney(q.total)}.\n\nRevísala, descarga el PDF y acéptala aquí:\n${propuestaUrl(p)}`;
 }
 async function propuestaMandarDirecto(id) {
   const q = cicloQ(id);
@@ -156,7 +156,7 @@ async function propuestaMandarDirecto(id) {
 // Texto corto del estado del enlace para las listas.
 function propuestaEstadoHtml(q) {
   const a = propuestaAceptada(q);
-  if (a) return `<div class="ciclo-estado">🎉 <b>${escapeHtml(a.aceptada_nombre || 'El cliente')}</b> aceptó el ${fmtFechaCorta(a.aceptada_at)}${propuestaDesfasada(q, a) ? ' · <span class="pill-seguir">la cotización cambió después</span>' : ''}</div>`;
+  if (a) return `<div class="ciclo-estado"><b>${escapeHtml(a.aceptada_nombre || 'El cliente')}</b> aceptó el ${fmtFechaCorta(a.aceptada_at)}${propuestaDesfasada(q, a) ? ' · <span class="pill-seguir">la cotización cambió después</span>' : ''}</div>`;
   const p = propuestaVigente(q.id);
-  return p ? `<div class="ciclo-estado">🔗 Enlace activo · visto ${p.vistas || 0} ${p.vistas === 1 ? 'vez' : 'veces'}${propuestaDesfasada(q, p) ? ' · <span class="pill-seguir">enlace desactualizado</span>' : ''}</div>` : '';
+  return p ? `<div class="ciclo-estado">Enlace activo · visto ${p.vistas || 0} ${p.vistas === 1 ? 'vez' : 'veces'}${propuestaDesfasada(q, p) ? ' · <span class="pill-seguir">enlace desactualizado</span>' : ''}</div>` : '';
 }

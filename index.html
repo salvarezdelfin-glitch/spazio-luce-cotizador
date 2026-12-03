@@ -92,8 +92,8 @@
       <a class="nav-item" href="crm/" style="text-decoration:none;"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg><span>CRM</span></a>
     </nav>
     <div class="sidebar-footer">
-      <button class="nav-item ayuda-btn" onclick="abrirAyuda()">❓ ¿Cómo se usa?</button>
-      <a class="nav-item ayuda-btn" href="manual.html" target="_blank" rel="noopener" style="text-decoration:none;">📖 Manual (para imprimir)</a>
+      <button class="nav-item ayuda-btn" onclick="abrirAyuda()">¿Cómo se usa?</button>
+      <a class="nav-item ayuda-btn" href="manual.html" target="_blank" rel="noopener" style="text-decoration:none;">Manual (para imprimir)</a>
       <div class="tam-letra" title="Tamaño de la letra">
         <span>Letra</span>
         <button data-z="1" style="font-size:12px" onclick="setTamLetra(1)" aria-label="Letra normal">A</button>
@@ -105,7 +105,7 @@
         <button class="logout-btn" onclick="handleLogout()">Salir</button>
       </div>
       <div class="app-version" id="appVersion"></div>
-      <button class="link-btn app-actualizar" onclick="forzarActualizacion()" title="Descarga otra vez la versión más nueva de la app">🔄 Actualizar la app</button>
+      <button class="link-btn app-actualizar" onclick="forzarActualizacion()" title="Descarga otra vez la versión más nueva de la app">Actualizar la app</button>
     </div>
   </aside>
 
@@ -136,11 +136,11 @@
         <div class="diferencia-titulo">¿Cotización o presupuesto? ¿Cuál uso?</div>
         <div class="diferencia-cols">
           <div>
-            <b>🧾 Cotización</b>
+            <b>Cotización</b>
             <p>Para <b>vender productos</b>: luces, candiles, persianas, cortinas, pisos y muros. Eliges el producto del catálogo y <b>el precio ya viene puesto</b>. La app calcula sola las cajas y los m².</p>
           </div>
           <div>
-            <b>📋 Presupuesto</b>
+            <b>Presupuesto</b>
             <p>Para <b>trabajos y obra</b>: instalación, remodelación, mano de obra. <b>Tú escribes</b> cada concepto con su precio (por secciones, como herrería o plomería), o subes un Excel, PDF o Word que ya tengas. No usa el catálogo.</p>
           </div>
         </div>
@@ -200,14 +200,14 @@
     <div id="ayudaModal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:300; display:flex; align-items:center; justify-content:center; padding:20px;" onclick="if(event.target===this)cerrarAyuda()">
       <div class="card ayuda-card" style="max-width:640px; width:100%; max-height:90vh; overflow-y:auto;">
         <h1 style="font-size:20px;">¿Cómo se usa?</h1>
-        <p style="margin:6px 0 0;"><a class="link-btn" href="manual.html" target="_blank" rel="noopener" style="font-size:14px;">📖 Abrir el manual completo (para leer o imprimir)</a></p>
+        <p style="margin:6px 0 0;"><a class="link-btn" href="manual.html" target="_blank" rel="noopener" style="font-size:14px;">Abrir el manual completo (para leer o imprimir)</a></p>
         <div class="ayuda-bloque" id="ayuda-diferencia">
-          <h3>🤔 ¿Cotización o presupuesto?</h3>
+          <h3>¿Cotización o presupuesto?</h3>
           <p><b>Cotización:</b> para <b>vender productos</b> del catálogo (luces, candiles, persianas, cortinas, pisos y muros). El precio ya viene puesto y la app calcula cajas y m².</p>
           <p><b>Presupuesto:</b> para <b>trabajos y obra</b> (instalación, remodelación, mano de obra). Tú escribes cada concepto con su precio, o subes un Excel, PDF, Word o una foto. No usa el catálogo.</p>
         </div>
         <div class="ayuda-bloque" id="ayuda-cotizar">
-          <h3>🧾 Hacer una cotización, paso a paso</h3>
+          <h3>Hacer una cotización, paso a paso</h3>
           <ol>
             <li>En el menú pulsa <b>Cotizar con catálogo</b> (o el botón amarillo grande del Inicio).</li>
             <li>Escribe el <b>nombre del cliente</b> y su <b>teléfono</b>. Lo demás es opcional.</li>
@@ -217,27 +217,27 @@
           </ol>
         </div>
         <div class="ayuda-bloque" id="ayuda-enviar">
-          <h3>💾📲 Guardar el PDF y mandárselo al cliente</h3>
+          <h3>Guardar el PDF y mandárselo al cliente</h3>
           <ol>
-            <li>Pulsa <b>💾 Guardar PDF</b>. La primera vez te pregunta dónde: elige <b>Elegir una carpeta</b> (por ejemplo Documentos › Spazio Luce). Desde ahí siempre encuentras tus cotizaciones, una carpeta por cliente.</li>
-            <li>Pulsa <b>📲 Mandar por WhatsApp</b> y sigue los 3 pasos que te muestra: se baja el PDF, se abre el chat del cliente y tú adjuntas el archivo con el clip 📎 → Documento.</li>
+            <li>Pulsa <b>Guardar PDF</b>. La primera vez te pregunta dónde: elige <b>Elegir una carpeta</b> (por ejemplo Documentos › Spazio Luce). Desde ahí siempre encuentras tus cotizaciones, una carpeta por cliente.</li>
+            <li>Pulsa <b>Mandar por WhatsApp</b> y sigue los 3 pasos que te muestra: se baja el PDF, se abre el chat del cliente y tú adjuntas el archivo con el clip → Documento.</li>
           </ol>
           <p>¿No encuentras un PDF que bajaste? En Chrome pulsa <b>Ctrl + J</b>: sale la lista de descargas y ahí <b>Mostrar en carpeta</b>.</p>
         </div>
         <div class="ayuda-bloque" id="ayuda-corregir">
-          <h3>✏️ Corregir una cotización ya hecha</h3>
+          <h3>Corregir una cotización ya hecha</h3>
           <p>En la pantalla de la cotización pulsa <b>Corregir cotización</b>. O, desde el Inicio, busca la cotización en la lista y pulsa <b>Editar</b>. Al terminar, pulsa <b>Guardar cambios</b>.</p>
         </div>
         <div class="ayuda-bloque" id="ayuda-presupuesto">
-          <h3>📋 Hacer un presupuesto a mano</h3>
+          <h3>Hacer un presupuesto a mano</h3>
           <p>Pulsa <b>Presupuesto a mano</b>. Escribe el cliente y agrega renglones con <b>+ Agregar renglón manual</b> (cada uno con su Concepto, cantidad y precio). También puedes subir un Excel, PDF, Word o una foto de un presupuesto.</p>
         </div>
         <div class="ayuda-bloque" id="ayuda-directorio">
-          <h3>📒 Buscar un teléfono o una dirección</h3>
+          <h3>Buscar un teléfono o una dirección</h3>
           <p>Pulsa <b>Directorio</b> y escribe en el buscador el nombre, la colonia o el oficio (por ejemplo "albañil").</p>
         </div>
         <div class="ayuda-bloque" id="ayuda-letra">
-          <h3>🔠 ¿Se ve muy chico o muy grande?</h3>
+          <h3>¿Se ve muy chico o muy grande?</h3>
           <p>Abajo en el menú, junto a "Letra", hay tres letras <b>A</b>: elige la que se te lea mejor.</p>
         </div>
         <button class="btn-primary" onclick="cerrarAyuda()">Entendido</button>
@@ -358,7 +358,7 @@
     <div id="view-cotizador" class="hidden">
       <div class="topbar">
         <div><h2>Cotizar con catálogo</h2><div class="sub">Para vender productos del catálogo (el precio ya viene puesto) · tres pasos: el cliente, los productos y generar</div></div>
-        <button class="btn-ghost-sm" onclick="abrirAyuda('ayuda-cotizar')">❓ ¿Cómo hago esto?</button>
+        <button class="btn-ghost-sm" onclick="abrirAyuda('ayuda-cotizar')">¿Cómo hago esto?</button>
       </div>
       <div class="quote-form">
         <div class="paso"><span class="paso-n">1</span> ¿Para quién es la cotización?</div>
@@ -398,7 +398,7 @@
 
         <div class="paso"><span class="paso-n">2</span> Agrega los productos <small>(escribe lo que buscas y pulsa "+ Agregar" junto al producto)</small></div>
         <div class="catalog-box">
-          <label class="buscar-etiqueta" for="catalogSearch">🔎 ¿Qué producto buscas?</label>
+          <label class="buscar-etiqueta" for="catalogSearch">¿Qué producto buscas?</label>
           <div class="input-wrap" style="margin-bottom:10px;">
             <input id="catalogSearch" autocomplete="off" placeholder="Escribe aquí: persiana, panel led, tapiz, candil…" oninput="renderCatalogItems()" onkeydown="if(event.key==='Escape')clearCatalogSearch()" />
           </div>
@@ -409,7 +409,7 @@
           <div class="catalog-items" id="catalogItems"></div>
         </div>
 
-        <div class="lista-titulo">🛒 Tu lista de productos</div>
+        <div class="lista-titulo">Tu lista de productos</div>
         <div class="col-headers">
           <div>Producto</div><div>Cant.</div><div>P. Unitario</div><div>Importe</div><div></div>
         </div>
@@ -417,10 +417,10 @@
         <button class="add-row-btn" onclick="addProductRow()">+ Agregar un producto que no está en el catálogo</button>
 
         <details class="mas-opciones">
-          <summary>⚙️ Más opciones <small>(IVA, precio LAB, agregado rápido, subir un archivo)</small></summary>
+          <summary>Más opciones <small>(IVA, precio LAB, agregado rápido, subir un archivo)</small></summary>
           <div class="mas-opciones-fila">
-            <button class="btn-ghost-sm lab-active" id="ivaToggleBtn" type="button" onclick="toggleIva()">🧾 IVA incluido (16%)</button>
-            <button class="btn-ghost-sm" id="labToggleBtn" type="button" onclick="toggleLabPrice()">💰 Ver precio LAB</button>
+            <button class="btn-ghost-sm lab-active" id="ivaToggleBtn" type="button" onclick="toggleIva()">IVA incluido (16%)</button>
+            <button class="btn-ghost-sm" id="labToggleBtn" type="button" onclick="toggleLabPrice()">Ver precio LAB</button>
           </div>
           <div class="quickadd-box">
             <div class="quickadd-label">Agregado rápido</div>
@@ -434,7 +434,7 @@
           </div>
           <input type="file" id="excelInput" accept=".xlsx,.xls,.csv,.pdf,.png,.jpg,.jpeg,.webp" class="hidden" onchange="handleFileImport(event)" />
           <input type="file" id="productoFotoInput" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="onProductoFotoSelected(event)" />
-          <button class="add-row-btn" style="margin-top:8px;border-color:var(--accent);color:var(--accent);" onclick="document.getElementById('excelInput').click()">📥 Importar desde Excel, PDF o imagen</button>
+          <button class="add-row-btn" style="margin-top:8px;border-color:var(--accent);color:var(--accent);" onclick="document.getElementById('excelInput').click()">Importar desde Excel, PDF o imagen</button>
           <a class="add-row-btn formato-link" href="assets/Formato-Spazio-Luce.xlsx" download>⬇️ Descargar el formato de Excel (lo llenas y lo subes aquí)</a>
           <p style="font-size:11px;color:var(--text-secondary);margin:6px 2px 0;">
             Excel: columnas <b>Producto</b>, <b>Cantidad</b> y <b>Precio Unitario</b> (y opcional Sección/Unidad). PDF e imágenes: se leen automáticamente — revisa siempre lo que se agregó antes de generar, la lectura no es perfecta.
@@ -446,7 +446,7 @@
           <div class="grand">Total: <span id="totalVal">$0.00</span></div>
         </div>
         <details class="cond-box">
-          <summary>📝 Condiciones que saldrán al final de la cotización <small>(las de siempre, puedes cambiarlas o agregar)</small></summary>
+          <summary>Condiciones que saldrán al final de la cotización <small>(las de siempre, puedes cambiarlas o agregar)</small></summary>
           <textarea id="quoteCondiciones" rows="4" placeholder="Una condición por renglón"></textarea>
           <div class="cond-acciones">
             <span>Una condición por renglón. Aquí solo cambian para esta cotización.</span>
@@ -463,7 +463,7 @@
         </div>
         <div class="accion-btns">
           <button class="link-btn hidden" id="quoteCancelEditBtn" onclick="cancelEditQuote()">Cancelar edición</button>
-          <button class="btn-primary" id="quoteGenerateBtn" onclick="generateQuote()">📄 Generar Cotización</button>
+          <button class="btn-primary" id="quoteGenerateBtn" onclick="generateQuote()">Generar Cotización</button>
         </div>
       </div>
     </div>
@@ -471,13 +471,13 @@
     <div id="view-presupuestos" class="hidden">
       <div class="topbar">
         <div><h2>Presupuesto a mano</h2><div class="sub">Para trabajos y obra: escribes tú los conceptos y precios, o subes uno ya armado (Excel, PDF, Word o foto) · no usa el catálogo</div></div>
-        <button class="btn-ghost-sm" onclick="abrirPlantillas()">📑 Usar una plantilla</button>
-        <button class="btn-ghost-sm" onclick="abrirAyuda('ayuda-presupuesto')">❓ ¿Cómo hago esto?</button>
+        <button class="btn-ghost-sm" onclick="abrirPlantillas()">Usar una plantilla</button>
+        <button class="btn-ghost-sm" onclick="abrirAyuda('ayuda-presupuesto')">¿Cómo hago esto?</button>
       </div>
 
       <div class="quote-form">
         <input type="file" id="presuFileInput" accept=".xlsx,.xls,.csv,.pdf,.docx,.png,.jpg,.jpeg,.webp" class="hidden" onchange="handlePresuFileImport(event)" />
-        <button class="btn-primary" style="max-width:340px;" onclick="document.getElementById('presuFileInput').click()">📥 Subir presupuesto (Excel, PDF, Word o imagen)</button>
+        <button class="btn-primary" style="max-width:340px;" onclick="document.getElementById('presuFileInput').click()">Subir presupuesto (Excel, PDF, Word o imagen)</button>
         <a class="formato-link-chico" href="assets/Formato-Spazio-Luce.xlsx" download>⬇️ Descargar el formato de Excel para llenarlo y subirlo</a>
         <p style="font-size:11px;color:var(--text-secondary);margin:8px 2px 0;">
           Detecta secciones (ej. Herrería, Plomería), folio, fecha y nota si vienen en el documento. También lee una foto o captura (PNG o JPG): se lee en tu navegador, sin subirla a ningún lado. La lectura de PDF, Word e imágenes no es perfecta — siempre revisa los renglones antes de generar.
@@ -525,7 +525,7 @@
           </label>
         </details>
 
-        <div class="lista-titulo">🛒 Tus renglones</div>
+        <div class="lista-titulo">Tus renglones</div>
         <div class="col-headers" style="grid-template-columns: 1.6fr 2fr .7fr .6fr .8fr .9fr auto;">
           <div>Sección</div><div>Concepto</div><div>Un</div><div>Cant</div><div>P. Unitario</div><div>Importe</div><div></div>
         </div>
@@ -533,7 +533,7 @@
         <button class="add-row-btn" onclick="addPresuRow()">+ Agregar renglón manual</button>
 
         <details class="mas-opciones no-print">
-          <summary>⚙️ Si los precios son los del proveedor <small>(ajuste de precios)</small></summary>
+          <summary>Si los precios son los del proveedor <small>(ajuste de precios)</small></summary>
           <div class="margen-box no-print">
             <div class="margen-title">Ajuste de precios</div>
             <div class="margen-row">
@@ -543,7 +543,7 @@
                 <option value="sumar">× 1.30</option>
               </select></div>
               <button class="btn-accent-sm" style="width:auto;" onclick="aplicarMargenPresupuesto()">Aplicar a los precios</button>
-              <button class="btn-ghost-sm hidden" id="margenDeshacerBtn" onclick="deshacerMargenPresupuesto()">↩ Deshacer</button>
+              <button class="btn-ghost-sm hidden" id="margenDeshacerBtn" onclick="deshacerMargenPresupuesto()">Deshacer</button>
             </div>
           </div>
         </details>
@@ -554,7 +554,7 @@
           <div class="grand">Total: <span id="presuTotalVal">$0.00</span></div>
         </div>
         <details class="cond-box">
-          <summary>📝 Condiciones que saldrán al final del presupuesto <small>(las de siempre, puedes cambiarlas o agregar)</small></summary>
+          <summary>Condiciones que saldrán al final del presupuesto <small>(las de siempre, puedes cambiarlas o agregar)</small></summary>
           <textarea id="presuCondiciones" rows="4" placeholder="Una condición por renglón"></textarea>
           <div class="cond-acciones">
             <span>Una condición por renglón. Aquí solo cambian para este presupuesto.</span>
@@ -571,7 +571,7 @@
         </div>
         <div class="accion-btns">
           <button class="link-btn hidden" id="presuCancelEditBtn" onclick="cancelEditQuote()">Cancelar edición</button>
-          <button class="btn-primary" id="presuGenerateBtn" onclick="generatePresupuesto()">📄 Generar Presupuesto Spazio Luce</button>
+          <button class="btn-primary" id="presuGenerateBtn" onclick="generatePresupuesto()">Generar Presupuesto Spazio Luce</button>
         </div>
       </div>
     </div>
@@ -676,32 +676,32 @@
 
     <div id="view-recibo" class="hidden">
       <div class="topbar no-print">
-        <div><h2>✅ Cotización lista</h2><div class="sub">Ya quedó guardada en el sistema. Ahora mándala por WhatsApp o guárdala como PDF.</div></div>
+        <div><h2>Cotización lista</h2><div class="sub">Ya quedó guardada en el sistema. Ahora mándala por WhatsApp o guárdala como PDF.</div></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn-ghost-sm" onclick="abrirAyuda('ayuda-enviar')">❓ ¿Cómo la mando?</button>
+          <button class="btn-ghost-sm" onclick="abrirAyuda('ayuda-enviar')">¿Cómo la mando?</button>
           <button class="btn-accent-sm" onclick="showView('dashboard')">← Volver al Inicio</button>
         </div>
       </div>
 
       <div class="recibo-actions no-print">
         <div class="recibo-principal">
-          <button class="btn-accent-sm recibo-grande" id="reciboWhatsBtn">📲 Mandar por WhatsApp</button>
-          <button class="btn-accent-sm recibo-grande" id="reciboEditBtn">✏️ Corregir cotización</button>
+          <button class="btn-accent-sm recibo-grande" id="reciboWhatsBtn">Mandar por WhatsApp</button>
+          <button class="btn-accent-sm recibo-grande" id="reciboEditBtn">Corregir cotización</button>
         </div>
         <details class="recibo-mas">
           <summary>Más opciones <small>(ver el PDF, solo el mensaje, correo, hoja blanca o negra)</small></summary>
           <div class="tema-recibo">
             <span>Hoja:</span>
-            <button data-t="claro" type="button" onclick="setTemaRecibo('claro')">☀️ Blanca</button>
-            <button data-t="oscuro" type="button" onclick="setTemaRecibo('oscuro')">🌑 Negra</button>
+            <button data-t="claro" type="button" onclick="setTemaRecibo('claro')">Blanca</button>
+            <button data-t="oscuro" type="button" onclick="setTemaRecibo('oscuro')">Negra</button>
           </div>
           <div class="recibo-mas-botones">
-            <button class="btn-ghost-sm" onclick="verPdfCotizacion()">🖨️ Ver / Imprimir PDF</button>
+            <button class="btn-ghost-sm" onclick="verPdfCotizacion()">Ver / Imprimir PDF</button>
             <button class="btn-ghost-sm" id="reciboWhatsMsgBtn">WhatsApp solo mensaje</button>
             <button class="btn-ghost-sm" id="reciboMailBtn">Abrir correo con mensaje</button>
           </div>
           <p class="recibo-ayuda">
-            En celular o iPad, "Mandar por WhatsApp" abre la hoja de compartir con el PDF y el mensaje juntos (eliges WhatsApp y el chat del cliente). En computadora baja el PDF y abre el chat del cliente con el mensaje escrito: tú adjuntas el archivo con el clip 📎 (WhatsApp no permite adjuntarlo solo desde una página web).
+            En celular o iPad, "Mandar por WhatsApp" abre la hoja de compartir con el PDF y el mensaje juntos (eliges WhatsApp y el chat del cliente). En computadora baja el PDF y abre el chat del cliente con el mensaje escrito: tú adjuntas el archivo con el clip (WhatsApp no permite adjuntarlo solo desde una página web).
           </p>
         </details>
       </div>

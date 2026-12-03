@@ -263,16 +263,16 @@ async function renderPrecios() {
     <td>${escapeHtml(p.nombre)}${p.tipo === 'parecido' ? ' <span class="pill-seguir">nombre parecido</span>' : ''}</td>
     <td>${escapeHtml(p.item.name)}<div class="quote-meta">${escapeHtml(p.dept)} · ${p.c.unidad}</div></td>
     <td>${p.c.costoViejo != null ? fmtMoney(p.c.costoViejo) + ' → <b>' + fmtMoney(p.c.costoNuevo) + '</b>' : '—'}</td>
-    <td class="${p.cambio > 0 ? 'pr-sube' : p.cambio < 0 ? 'pr-baja' : ''}">${p.cambio == null ? '—' : (p.cambio > 0 ? '+' : '') + (p.cambio * 100).toFixed(1) + ' %'}${p.grande ? ' ⚠️' : ''}</td>
+    <td class="${p.cambio > 0 ? 'pr-sube' : p.cambio < 0 ? 'pr-baja' : ''}">${p.cambio == null ? '—' : (p.cambio > 0 ? '+' : '') + (p.cambio * 100).toFixed(1) + ' %'}${p.grande ? ' ' : ''}</td>
     <td>${fmtMoney(p.c.precioViejo)} → <b>${fmtMoney(p.c.precioNuevo)}</b></td>
     <td class="quote-meta">${p.c.directo ? 'sin costo guardado: se toma como precio final' : p.dup ? 'repetido en la lista' : p.igual ? 'sin cambio' : p.grande ? 'cambio grande: revísalo' : ''}</td></tr>`;
   cont.innerHTML = `
     <div class="topbar"><div><h2>Actualizar precios</h2><div class="sub">Sube la lista nueva del proveedor y la app actualiza el catálogo. Tú revisas antes de aplicar.</div></div></div>
-    <div class="ciclo-aviso">💡 <b>Cómo funciona:</b> el precio al cliente se calcula con la misma fórmula que ya tiene cada producto (Tekno-Step ÷ 0.70 × 1.16, persianas EHG × 1.40…). Las cotizaciones ya hechas <b>no cambian</b>. Si te equivocas, abajo puedes <b>deshacer</b> el lote.</div>
+    <div class="ciclo-aviso"><b>Cómo funciona:</b> el precio al cliente se calcula con la misma fórmula que ya tiene cada producto (Tekno-Step ÷ 0.70 × 1.16, persianas EHG × 1.40…). Las cotizaciones ya hechas <b>no cambian</b>. Si te equivocas, abajo puedes <b>deshacer</b> el lote.</div>
     <div class="panels-grid obra-grid">
       <div class="panel"><h3>1 · Subir una lista</h3>
         <p class="ciclo-p">Excel, CSV o PDF con el nombre del producto y su <b>costo</b> (lo que te cobra el proveedor).</p>
-        <div class="obra-botones"><label class="btn-accent-sm" style="width:auto;cursor:pointer;">📁 Elegir archivo<input type="file" accept=".xlsx,.xls,.csv,.pdf" class="hidden" onchange="preciosArchivoElegido(event)" /></label>
+        <div class="obra-botones"><label class="btn-accent-sm" style="width:auto;cursor:pointer;">Elegir archivo<input type="file" accept=".xlsx,.xls,.csv,.pdf" class="hidden" onchange="preciosArchivoElegido(event)" /></label>
           <button class="btn-ghost-sm" onclick="preciosBajarExcel()" title="Baja el catálogo con sus costos para editarlos en Excel y volver a subirlo">⬇️ Bajar mi catálogo en Excel</button></div>
         ${t && !PRECIOS.pdf ? `<div class="form-row" style="margin-top:12px;"><div class="field"><label>Columna con el nombre del producto</label><div class="input-wrap"><select onchange="PRECIOS.colNombre=+this.value;preciosRecalcular()">${opcionesCol(PRECIOS.colNombre)}</select></div></div>
           <div class="field"><label>Columna con el costo</label><div class="input-wrap"><select onchange="PRECIOS.colCosto=+this.value;preciosRecalcular()">${opcionesCol(PRECIOS.colCosto)}</select></div></div></div>` : ''}</div>
@@ -284,7 +284,7 @@ async function renderPrecios() {
     </div>
     ${props.length ? `<div class="panel" style="margin-top:18px;"><h3>2 · Revisa los cambios <small class="quote-meta">${escapeHtml(PRECIOS.origen)}</small></h3>
       <div class="revision-resumen"><b>${conMatch.length}</b> productos encontrados · <b id="prMarcados">${marcados}</b> marcados para actualizar · <b>${sin.length}</b> sin coincidencia</div>
-      <div class="obra-botones"><button class="btn-accent-sm" style="width:auto;" onclick="preciosAplicar()">✅ Aplicar los marcados</button>
+      <div class="obra-botones"><button class="btn-accent-sm" style="width:auto;" onclick="preciosAplicar()">Aplicar los marcados</button>
         <button class="btn-ghost-sm" onclick="PRECIOS.propuestas.forEach(p=>{if(p.item&&!p.igual&&!p.dup)p.marcado=true});renderPrecios()">Marcar todos los que cambian</button>
         <button class="btn-ghost-sm" onclick="PRECIOS.propuestas.forEach(p=>p.marcado=false);renderPrecios()">Quitar todas las marcas</button></div>
       <div style="overflow-x:auto;"><table class="pr-tabla"><tr><th></th><th>En tu lista</th><th>Producto del catálogo</th><th>Costo</th><th>Cambio</th><th>Precio al cliente</th><th></th></tr>${props.map((p, i) => p.item ? fila(p, i) : '').join('')}</table></div>
@@ -292,7 +292,7 @@ async function renderPrecios() {
         <p class="ciclo-p">Si son productos nuevos, avísame y los agrego al catálogo; los que ya existen quizá se llaman distinto en la lista.</p></details>` : ''}</div>` : ''}
     <div class="panel" style="margin-top:18px;"><h3>Historial de actualizaciones</h3>
       ${hist.length ? hist.map(h => `<div class="quote-row"><div><div class="quote-client">${h.n} productos</div><div class="quote-meta">${fmtFechaCorta(h.fecha)} · ${escapeHtml(h.fuente || '')}</div></div>
-        <div class="quote-row-actions"><button class="btn-ghost-sm" onclick="preciosDeshacer('${escapeHtml(h.lote)}')">↩ Deshacer este lote</button></div></div>`).join('') : '<div class="empty-state">Todavía no se ha actualizado ningún precio desde aquí.</div>'}</div>`;
+        <div class="quote-row-actions"><button class="btn-ghost-sm" onclick="preciosDeshacer('${escapeHtml(h.lote)}')">Deshacer este lote</button></div></div>`).join('') : '<div class="empty-state">Todavía no se ha actualizado ningún precio desde aquí.</div>'}</div>`;
 }
 function preciosContador() {
   const el = document.getElementById('prMarcados');

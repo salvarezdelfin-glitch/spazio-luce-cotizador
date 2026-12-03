@@ -2,7 +2,7 @@
 //
 // Ya NO hay una sección "Obras" en la app. Por dentro, cada cotización ganada tiene una "cuenta" (tabla `obras`,
 // con sus cobros en `obra_pagos` y sus gastos en `gastos.obra_id`) que se abre sola. Se ve y se maneja desde
-// «Mis cotizaciones» (botón 💰 Cobros y gastos) y desde los botones «Cobré» y «Gasté» del Inicio.
+// «Mis cotizaciones» (botón Cobros y gastos) y desde los botones «Cobré» y «Gasté» del Inicio.
 // - Ganancia real de un trabajo = venta sin IVA − gastos sin IVA, comparada con la meta del 30 %.
 // - `ingresosCobrados()` es la ÚNICA fuente de ingresos para Inicio, Contabilidad y Reportes: los cobros de cada
 //   cuenta, más las cotizaciones pagadas que no tienen cuenta (así no se cuenta dos veces lo mismo).
@@ -99,8 +99,8 @@ async function obraSincronizarCotizacion(o) {
 // ---------- Lo que se ve en «Mis cotizaciones» ----------
 function obraBotonCotizacionHtml(q) {
   const o = obraDeCotizacion(q.id);
-  if (o) { const r = obraResumen(o); return `<button class="btn-ghost-sm" onclick="cuentaTrabajoAbrir(${o.id})">💰 Cobros y gastos · cobrado ${r.pct}%</button>`; }
-  if (cicloEtapa(q) === 'ganada' && !q.obra_omitida) return `<button class="btn-accent-sm" style="width:auto;" onclick="ofrecerCrearObra(${q.id})">💰 Llevar cobros y gastos</button>`;
+  if (o) { const r = obraResumen(o); return `<button class="btn-ghost-sm" onclick="cuentaTrabajoAbrir(${o.id})">Cobros y gastos · cobrado ${r.pct}%</button>`; }
+  if (cicloEtapa(q) === 'ganada' && !q.obra_omitida) return `<button class="btn-accent-sm" style="width:auto;" onclick="ofrecerCrearObra(${q.id})">Llevar cobros y gastos</button>`;
   return '';
 }
 // Línea de dinero de una cotización ganada (cobrado, falta, gastado, ganancia real).
@@ -109,7 +109,7 @@ function cuentaResumenHtml(q) {
   if (!o) return '';
   const r = obraResumen(o);
   const gan = r.gastos.length ? ` · Ganancia real <b>${Math.round(r.margen * 100)} %</b> (meta 30 %)` : '';
-  return `<div class="ciclo-estado">💰 Cobrado <b>${fmtMoney(r.cobrado)}</b> de ${fmtMoney(r.total)} · ${r.saldo > 0.5 ? 'Falta <b>' + fmtMoney(r.saldo) + '</b>' : '✅ Cobrada completa'} · Gastado ${fmtMoney(r.gastado)}${gan}</div>`;
+  return `<div class="ciclo-estado">Cobrado <b>${fmtMoney(r.cobrado)}</b> de ${fmtMoney(r.total)} · ${r.saldo > 0.5 ? 'Falta <b>' + fmtMoney(r.saldo) + '</b>' : 'Cobrada completa'} · Gastado ${fmtMoney(r.gastado)}${gan}</div>`;
 }
 // En la lista del Inicio: si la cotización ya tiene cuenta, el cobro se lleva ahí.
 function pagoObraHtml(q) {
@@ -133,7 +133,7 @@ function cuentaTrabajoAbrir(id) {
     `<strong>${fmtMoney(g.monto)}</strong><button class="remove-row-btn" title="Quitar este gasto (solo si te equivocaste)" onclick="cuentaBorrarGasto(${g.id}, ${o.id})">✕</button>`)).join('')
     : '<div class="empty-state" style="padding:10px 0;">Todavía no hay gastos. Anota el material y lo que pagas a la gente para saber cuánto ganas.</div>';
   cicloModal({
-    titulo: '💰 Cobros y gastos', sub: `${escapeHtml(o.cliente)}${o.folio ? ' · ' + escapeHtml(o.folio) : ''}`,
+    titulo: 'Cobros y gastos', sub: `${escapeHtml(o.cliente)}${o.folio ? ' · ' + escapeHtml(o.folio) : ''}`,
     html: `<div class="cuenta-resumen">
         <div><span>Precio</span><b>${fmtMoney(r.total)}</b></div>
         <div><span>Cobrado</span><b class="dinero-verde">${fmtMoney(r.cobrado)}</b></div>
@@ -151,7 +151,7 @@ function cuentaTrabajoAbrir(id) {
       <div class="obra-botones"><button class="btn-accent-sm" style="width:auto;" onclick="abrirGasto(${o.id}, true)">+ Registrar gasto</button></div>
       ${gastos}`,
     botones: [
-      waPhone(o.telefono).length >= 10 && r.saldo > 0.5 ? { texto: '📲 Recordarle el saldo', clase: 'btn-ghost-sm', fn: () => obraRecordarSaldo(o.id) } : null,
+      waPhone(o.telefono).length >= 10 && r.saldo > 0.5 ? { texto: 'Recordarle el saldo', clase: 'btn-ghost-sm', fn: () => obraRecordarSaldo(o.id) } : null,
       { texto: 'Cerrar', clase: 'btn-ghost-sm', fn: cicloCerrarModal },
     ].filter(Boolean),
   });
@@ -188,7 +188,7 @@ function abrirCobro(obraId, concepto, monto, volverACuenta) {
   }
   const o0 = obraId ? obraPorId(obraId) : null;
   cicloModal({
-    titulo: '💵 Registrar un cobro', sub: o0 ? escapeHtml(o0.cliente) : 'Anota el dinero que te entró',
+    titulo: 'Registrar un cobro', sub: o0 ? escapeHtml(o0.cliente) : 'Anota el dinero que te entró',
     html: `${destino}
       <div class="form-row"><div class="field"><label>Concepto</label><div class="input-wrap"><select id="cbConcepto">${cicloOpciones(CONCEPTOS_COBRO, concepto || (o0 && obraResumen(o0).cobrado < 0.5 ? 'Anticipo' : 'Avance'))}</select></div></div>
       <div class="field"><label>Monto recibido</label><div class="input-wrap"><input id="cbMonto" type="number" min="0" step="0.01" value="${monto ? round2(monto) : ''}" placeholder="0.00" /></div></div></div>
@@ -234,7 +234,7 @@ function abrirGasto(obraId, volverACuenta) {
     <option value="">Ninguno — gasto de la empresa</option>${activas.map(o => `<option value="${o.id}">${escapeHtml(o.cliente)}${o.folio ? ' · ' + escapeHtml(o.folio) : ''}</option>`).join('')}</select></div></div>`;
   const o0 = obraId ? obraPorId(obraId) : null;
   cicloModal({
-    titulo: '💸 Registrar un gasto', sub: o0 ? escapeHtml(o0.cliente) : 'Anota lo que pagaste',
+    titulo: 'Registrar un gasto', sub: o0 ? escapeHtml(o0.cliente) : 'Anota lo que pagaste',
     html: `${sel}
       <div class="field"><label>¿En qué lo gastaste?</label><div class="input-wrap"><input id="gsConcepto" placeholder="Ej. Cable y apagadores / Pago al electricista" maxlength="200" /></div></div>
       <div class="form-row"><div class="field"><label>Tipo</label><div class="input-wrap"><select id="gsCat" onchange="document.getElementById('gsIva').checked = ['Materiales','Herramienta'].includes(this.value)">${cicloOpciones(GASTO_CATEGORIAS)}</select></div></div>
@@ -268,7 +268,7 @@ function obrasPorCobrar() {
     const motivo = r.cobrado < 0.5 ? `aún sin cobrar nada (falta ${fmtMoney(r.saldo)})` : `falta cobrar ${fmtMoney(r.saldo)}`;
     const tel = waPhone(o.telefono).length >= 10;
     filas.push(`<div class="quote-row"><div><div class="quote-client">${escapeHtml(o.cliente)}</div><div class="quote-meta">${escapeHtml(o.folio || 'Trabajo')} · ${motivo}</div></div>
-      <div class="quote-row-actions"><button class="btn-accent-sm" style="width:auto;" onclick="abrirCobro(${o.id})">💵 Cobrar</button>${tel ? `<button class="btn-ghost-sm" onclick="obraRecordarSaldo(${o.id})">📲 Recordar</button>` : ''}<button class="btn-ghost-sm" onclick="cuentaTrabajoAbrir(${o.id})">Ver cuenta</button></div></div>`);
+      <div class="quote-row-actions"><button class="btn-accent-sm" style="width:auto;" onclick="abrirCobro(${o.id})">Cobrar</button>${tel ? `<button class="btn-ghost-sm" onclick="obraRecordarSaldo(${o.id})">Recordar</button>` : ''}<button class="btn-ghost-sm" onclick="cuentaTrabajoAbrir(${o.id})">Ver cuenta</button></div></div>`);
   });
   return filas;
 }
@@ -286,6 +286,6 @@ function renderDinero() {
       <div class="dinero-dato"><span>Queda (entró − salió)</span><b>${fmtMoney(entro - salio)}</b></div>
       <div class="dinero-dato"><span>Falta por cobrar</span><b class="dinero-oro">${fmtMoney(porCobrar)}</b></div>
     </div>
-    <div class="dinero-botones"><button class="btn-accent-sm dinero-btn" onclick="abrirCobro()">💵 Cobré</button><button class="btn-accent-sm dinero-btn dinero-btn-gasto" onclick="abrirGasto()">💸 Gasté</button>
+    <div class="dinero-botones"><button class="btn-accent-sm dinero-btn" onclick="abrirCobro()">Cobré</button><button class="btn-accent-sm dinero-btn dinero-btn-gasto" onclick="abrirGasto()">Gasté</button>
       <button class="link-btn" onclick="showView('contabilidad')">Ver el detalle del mes →</button></div>`;
 }

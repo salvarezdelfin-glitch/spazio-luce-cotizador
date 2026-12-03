@@ -265,7 +265,7 @@ function showToast(msg) {
 
 // Versión que se ve abajo a la izquierda (para comprobar que la app ya se actualizó).
 // Se cambia en cada publicación.
-const APP_VERSION = '5 dic 2026 · Diseño renovado: logo sin caja, íconos de línea y títulos de la marca';
+const APP_VERSION = '5 dic 2026 · Sin emojis: diseño limpio y profesional';
 
 function showApp() {
   document.getElementById('loginScreen').classList.add('hidden');
@@ -439,7 +439,7 @@ function fmtMoney(n) { return '$' + (Number(n) || 0).toLocaleString('es-MX', { m
 function toggleLabPrice() {
   useLabPrice = !useLabPrice;
   const btn = document.getElementById('labToggleBtn');
-  btn.textContent = useLabPrice ? '👤 Ver precio cliente' : '💰 Ver precio LAB';
+  btn.textContent = useLabPrice ? 'Ver precio cliente' : 'Ver precio LAB';
   btn.classList.toggle('lab-active', useLabPrice);
   renderCatalogItems();
 }
@@ -447,7 +447,7 @@ function toggleLabPrice() {
 function toggleIva() {
   ivaOn = !ivaOn;
   const btn = document.getElementById('ivaToggleBtn');
-  btn.textContent = ivaOn ? '🧾 IVA incluido (16%)' : '🧾 Sin IVA';
+  btn.textContent = ivaOn ? 'IVA incluido (16%)' : 'Sin IVA';
   btn.classList.toggle('lab-active', !ivaOn);
   renderCatalogItems();
 }
@@ -566,7 +566,7 @@ function catalogRowHtml(p, dept, mostrarCategoria) {
   const fotoUrl = productoFotos[p.name];
   const fotoBtn = fotoUrl
     ? `<button class="catalog-photo-thumb" title="Cambiar foto: pega una imagen copiada o elige un archivo" onclick="pickProductoFoto('${p.name.replace(/'/g, "\\'")}')"><img src="${fotoUrl}" alt="" /></button>`
-    : `<button class="catalog-photo-btn" title="Agregar foto: pega una imagen copiada o elige un archivo" onclick="pickProductoFoto('${p.name.replace(/'/g, "\\'")}')">📷</button>`;
+    : `<button class="catalog-photo-btn" title="Agregar foto: pega una imagen copiada o elige un archivo" onclick="pickProductoFoto('${p.name.replace(/'/g, "\\'")}')"></button>`;
   const escAttr = s => s.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
   const args = escAttr(JSON.stringify(p)) + ', ' + escAttr(JSON.stringify(dept));
   const nueva = p.nueva ? '<span class="tag-new">nueva línea</span>' : '';
@@ -719,11 +719,11 @@ function addAreaRow(item) {
       <label class="cell"><span>Alto (m)</span><input placeholder="0.00" type="number" min="0" step="0.01" class="p-alto" oninput="onAreaMedidaChange('${id}')" /></label>
       <label class="cell"><span>m² total</span><input placeholder="m²" type="number" min="0" step="0.01" class="p-m2" title="Se llena solo con ancho × alto, o escribe aquí los m² directamente" oninput="onAreaM2Change('${id}')" /></label>
       <label class="cell"><span>Importe</span><input placeholder="$0.00" class="p-import" disabled /></label>
-      <button class="row-photo-btn" title="Pegar o subir foto de este producto" onclick="pickProductoFoto('${item.name.replace(/'/g, "\\'")}')">📷</button>
+      <button class="row-photo-btn" title="Pegar o subir foto de este producto" onclick="pickProductoFoto('${item.name.replace(/'/g, "\\'")}')"></button>
       <button class="remove-row-btn" onclick="document.getElementById('${id}').remove(); recalcTotals();">✕</button>
     </div>
     <div class="coverage-info" style="font-size:11px;color:var(--text-secondary);padding-left:2px;">
-      ${fmtMoney(item.pricePerM2)}/m²${installTxt}${anchoTxt} · captura ancho y alto (los m² salen solos) o escribe directo los m² totales<span class="ancho-warn hidden"> · ⚠ el ancho pasa del máximo de esta tela</span>
+      ${fmtMoney(item.pricePerM2)}/m²${installTxt}${anchoTxt} · captura ancho y alto (los m² salen solos) o escribe directo los m² totales<span class="ancho-warn hidden"> · el ancho pasa del máximo de esta tela</span>
     </div>
   `;
   document.getElementById('productRows').appendChild(wrap);
@@ -992,7 +992,7 @@ function addProductRow(prefill) {
     <input placeholder="1" type="number" min="0" class="p-qty" value="${prefill ? prefill.qty : 1}" oninput="recalcTotals()" />
     <input placeholder="0.00" type="number" min="0" class="p-price" value="${prefill ? prefill.price : ''}" oninput="recalcTotals()" />
     <input placeholder="$0.00" class="p-import" disabled />
-    <button class="row-photo-btn" title="Pegar o subir foto de este producto" onclick="pickProductoFoto(document.getElementById('${id}').querySelector('.p-name').value.trim())">📷</button>
+    <button class="row-photo-btn" title="Pegar o subir foto de este producto" onclick="pickProductoFoto(document.getElementById('${id}').querySelector('.p-name').value.trim())"></button>
     <button class="remove-row-btn" onclick="document.getElementById('${id}').remove(); recalcTotals();">✕</button>
   `;
   document.getElementById('productRows').appendChild(wrap);
@@ -1020,7 +1020,7 @@ function addCoverageRow(item) {
       <label class="cell"><span>m² total</span><input placeholder="m²" type="number" min="0" step="0.01" class="p-m2" title="Se llena solo con largo × ancho, o escribe aquí los m² directamente" oninput="onCoverageM2Change('${id}')" /></label>
       <label class="cell"><span>Cajas</span><input placeholder="0" type="number" min="0" step="1" class="p-cajas" oninput="recalcTotals()" /></label>
       <label class="cell"><span>Importe</span><input placeholder="$0.00" class="p-import" disabled /></label>
-      <button class="row-photo-btn" title="Pegar o subir foto de este producto" onclick="pickProductoFoto('${item.name.replace(/'/g, "\\'")}')">📷</button>
+      <button class="row-photo-btn" title="Pegar o subir foto de este producto" onclick="pickProductoFoto('${item.name.replace(/'/g, "\\'")}')"></button>
       <button class="remove-row-btn" onclick="document.getElementById('${id}').remove(); recalcTotals();">✕</button>
     </div>
     <div class="coverage-info" style="font-size:11px;color:var(--text-secondary);padding-left:2px;">
@@ -1153,11 +1153,11 @@ async function prepareNewQuote() {
   document.getElementById('quickAddSuggestions').innerHTML = '';
   useLabPrice = false;
   const labBtn = document.getElementById('labToggleBtn');
-  labBtn.textContent = '💰 Ver precio LAB';
+  labBtn.textContent = 'Ver precio LAB';
   labBtn.classList.remove('lab-active');
   ivaOn = true;
   const ivaBtn = document.getElementById('ivaToggleBtn');
-  ivaBtn.textContent = '🧾 IVA incluido (16%)';
+  ivaBtn.textContent = 'IVA incluido (16%)';
   ivaBtn.classList.add('lab-active');
   activeCatalogTab = Object.keys(CATALOG)[0];
   renderCatalogTabs();
@@ -1247,7 +1247,7 @@ async function generateQuoteImpl() {
     showToast('Cotización ' + folio + ' actualizada');
     const editedId = editingQuoteId;
     editingQuoteId = null;
-    document.getElementById('quoteGenerateBtn').textContent = '📄 Generar Cotización';
+    document.getElementById('quoteGenerateBtn').textContent = 'Generar Cotización';
     document.getElementById('quoteCancelEditBtn').classList.add('hidden');
     await refreshAll();
     const saved = (window.__cotizaciones || []).find(c => c.id === editedId);
@@ -1527,21 +1527,21 @@ function iniciarEnvioWhatsApp(quote, boton) {
   const archivo = escapeHtml(window.spazioPdf.nombreArchivo());
   const cliente = escapeHtml(quote.client || 'tu cliente');
   mostrarGuia({
-    titulo: '📲 Mandar la cotización por WhatsApp',
+    titulo: 'Mandar la cotización por WhatsApp',
     intro: 'Vas a mandarle a <b>' + cliente + '</b> su cotización en PDF. Son 3 pasos:',
     pasos: [
       'Pulsa el botón amarillo de abajo. Se <b>baja el PDF</b> a tu carpeta <b>Descargas</b>.',
       'Se abre <b>WhatsApp</b> con el chat de tu cliente y el mensaje ya escrito.',
-      'En WhatsApp pulsa el clip <b>📎</b> → <b>Documento</b> → elige el archivo <b>«' + archivo + '»</b> (es el más nuevo de Descargas) → pulsa <b>Enviar</b>.',
+      'En WhatsApp pulsa el clip <b></b> → <b>Documento</b> → elige el archivo <b>«' + archivo + '»</b> (es el más nuevo de Descargas) → pulsa <b>Enviar</b>.',
     ],
     nota: 'Si WhatsApp no tiene el teléfono del cliente, te deja elegir a quién mandárselo.',
     botones: [
-      { texto: '📲 Abrir WhatsApp y bajar el PDF', alHacerClic: async () => {
+      { texto: 'Abrir WhatsApp y bajar el PDF', alHacerClic: async () => {
         cerrarGuia();
         await enviarCotizacionPorWhatsApp(quote, boton);
         mostrarGuia({
-          titulo: '👉 Ahora, en WhatsApp',
-          pasos: ['Pulsa el clip <b>📎</b> → <b>Documento</b>.', 'Elige el archivo <b>«' + archivo + '»</b> (está en <b>Descargas</b>, es el más nuevo).', 'Pulsa <b>Enviar</b>. ¡Listo!'],
+          titulo: 'Ahora, en WhatsApp',
+          pasos: ['Pulsa el clip <b></b> → <b>Documento</b>.', 'Elige el archivo <b>«' + archivo + '»</b> (está en <b>Descargas</b>, es el más nuevo).', 'Pulsa <b>Enviar</b>. ¡Listo!'],
           nota: 'Regresa a esta pestaña cuando termines. Si no se abrió WhatsApp o no se bajó el PDF, pulsa «Intentar otra vez».',
           botones: [
             { texto: '✔ Ya la mandé', alHacerClic: cerrarGuia },
@@ -1942,7 +1942,7 @@ async function generatePresupuestoImpl() {
     if (!ok) showToast('No se pudo guardar el cambio, revisa tu conexión');
     else showToast('Presupuesto ' + folio + ' actualizado');
     editingQuoteId = null;
-    document.getElementById('presuGenerateBtn').textContent = '📄 Generar Presupuesto Spazio Luce';
+    document.getElementById('presuGenerateBtn').textContent = 'Generar Presupuesto Spazio Luce';
     document.getElementById('presuCancelEditBtn').classList.add('hidden');
   } else {
     const insertPayload = Object.assign({ estatus: 'Enviada', generado_por: currentUser.email }, quote);
@@ -2010,7 +2010,7 @@ async function editQuote(id) {
     presuRowCount = 0;
     q.items.forEach(it => addPresuRow(it));
     recalcPresuTotals();
-    document.getElementById('presuGenerateBtn').textContent = '💾 Guardar cambios';
+    document.getElementById('presuGenerateBtn').textContent = 'Guardar cambios';
     document.getElementById('presuCancelEditBtn').classList.remove('hidden');
   } else {
     showView('cotizador');
@@ -2030,7 +2030,7 @@ async function editQuote(id) {
     // "IVA incluido" aunque los precios fueran sin IVA).
     ivaOn = q.iva_incluido !== false;
     const ivaBtn = document.getElementById('ivaToggleBtn');
-    ivaBtn.textContent = ivaOn ? '🧾 IVA incluido (16%)' : '🧾 Sin IVA';
+    ivaBtn.textContent = ivaOn ? 'IVA incluido (16%)' : 'Sin IVA';
     ivaBtn.classList.toggle('lab-active', ivaOn);
     renderCatalogItems();
 
@@ -2038,7 +2038,7 @@ async function editQuote(id) {
     // pieza) y con el precio que ya tenía guardado — no se reprecia con el catálogo actual.
     (q.items || []).forEach(it => addSavedItemRow(it));
     recalcTotals();
-    document.getElementById('quoteGenerateBtn').textContent = '💾 Guardar cambios';
+    document.getElementById('quoteGenerateBtn').textContent = 'Guardar cambios';
     document.getElementById('quoteCancelEditBtn').classList.remove('hidden');
   }
   showToast('Editando ' + (q.folio || 'cotización') + ' — los cambios sobrescriben la original');
@@ -2095,9 +2095,9 @@ function addSavedItemRow(it) {
 
 function cancelEditQuote() {
   editingQuoteId = null;
-  document.getElementById('quoteGenerateBtn').textContent = '📄 Generar Cotización';
+  document.getElementById('quoteGenerateBtn').textContent = 'Generar Cotización';
   document.getElementById('quoteCancelEditBtn').classList.add('hidden');
-  document.getElementById('presuGenerateBtn').textContent = '📄 Generar Presupuesto Spazio Luce';
+  document.getElementById('presuGenerateBtn').textContent = 'Generar Presupuesto Spazio Luce';
   document.getElementById('presuCancelEditBtn').classList.add('hidden');
   prepareNewQuote();
   preparePresupuestos();
@@ -2136,7 +2136,7 @@ function pagoBadgeHtml(q) {
   if (q.pagado) {
     return `<span class="pill pill-aprobada" title="${escapeHtml(q.metodo_pago || 'Pago')} · ${fmtFechaCorta(q.fecha_pago)}">✓ Pagado</span>`;
   }
-  return `<button class="btn-ghost-sm" title="Registrar el pago de esta cotización" onclick="openPagoModal(${q.id})">💰 Marcar pagado</button>`;
+  return `<button class="btn-ghost-sm" title="Registrar el pago de esta cotización" onclick="openPagoModal(${q.id})">Marcar pagado</button>`;
 }
 
 async function refreshAll() {
@@ -2199,7 +2199,7 @@ async function refreshAll() {
         ${estatusSelectHtml(q)}
         ${pagoObraHtml(q)}
         <button class="btn-ghost-sm" title="Ver / volver a descargar" onclick="reprintQuote(${q.id})">Ver</button>
-        <button class="btn-ghost-sm" title="Modificar" onclick="editQuote(${q.id})">✏️ Editar</button>
+        <button class="btn-ghost-sm" title="Modificar" onclick="editQuote(${q.id})">Editar</button>
         <button class="remove-row-btn" title="Eliminar cotización" onclick="deleteQuote(${q.id})">✕</button>
       </div>
     </div>
@@ -2462,7 +2462,7 @@ async function refreshContabilidad() {
     <div class="quote-row">
       <div>
         <div class="quote-client">${escapeHtml(g.concepto)}</div>
-        <div class="quote-meta">${fmtFechaCorta(g.fecha)} · ${escapeHtml(g.categoria || '—')}${g.proveedor ? ' · ' + escapeHtml(g.proveedor) : ''}${g.obra_id && obraPorId(g.obra_id) ? ' · 🔨 ' + escapeHtml(obraPorId(g.obra_id).cliente) : ''}</div>
+        <div class="quote-meta">${fmtFechaCorta(g.fecha)} · ${escapeHtml(g.categoria || '—')}${g.proveedor ? ' · ' + escapeHtml(g.proveedor) : ''}${g.obra_id && obraPorId(g.obra_id) ? ' · ' + escapeHtml(obraPorId(g.obra_id).cliente) : ''}</div>
       </div>
       <div class="quote-row-actions">
         <strong>${fmtMoney(g.monto)}</strong>

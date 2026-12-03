@@ -148,11 +148,11 @@
     <div class="sidebar-logo"><img src="../assets/logo.jpg" alt="Spazio Luce" /></div>
     <div class="nav-section-title">Menú</div>
     <nav>
-      <a class="nav-item" href="../">📊 Dashboard</a>
-      <a class="nav-item" href="../">👤 Clientes</a>
-      <a class="nav-item" href="../">🧾 Cotizador</a>
-      <a class="nav-item" href="../">📋 Presupuestos</a>
-      <a class="nav-item active" href="./">🗂️ CRM</a>
+      <a class="nav-item" href="../">Dashboard</a>
+      <a class="nav-item" href="../">Clientes</a>
+      <a class="nav-item" href="../">Cotizador</a>
+      <a class="nav-item" href="../">Presupuestos</a>
+      <a class="nav-item active" href="./">CRM</a>
     </nav>
     <div class="sidebar-footer">
       <div class="user-pill">
@@ -166,7 +166,7 @@
     <div class="topbar">
       <div><h2>CRM</h2><div class="sub" id="syncNote">Cargando…</div></div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn-ghost-sm" id="refreshBtn" type="button">🔄 Actualizar</button>
+        <button class="btn-ghost-sm" id="refreshBtn" type="button">Actualizar</button>
         <button class="btn-ghost-sm" id="exportBtn" type="button">⬇️ Exportar CSV</button>
         <button class="btn-accent-sm" id="newLeadBtn" type="button" style="width:auto;">+ Nuevo lead</button>
       </div>
@@ -656,7 +656,7 @@
   function cardHtml(lead, today){
     var chips = (lead.lineas||[]).slice(0,2).map(function(l){ return '<span class="chip">'+escapeHtml(l)+'</span>'; }).join("");
     if((lead.cotizaciones||[]).length) chips += '<span class="chip chip-cotizador">Cotizador'+(lead.cotizaciones.length>1?(' ×'+lead.cotizaciones.length):'')+'</span>';
-    if(lead.responsable) chips += '<span class="chip chip-resp">👤 '+escapeHtml(lead.responsable)+'</span>';
+    if(lead.responsable) chips += '<span class="chip chip-resp">'+escapeHtml(lead.responsable)+'</span>';
     var dueCls = "", dueLabel = "";
     if(lead.proximaFecha && OPEN_STAGE_KEYS.indexOf(lead.etapa) !== -1){
       dueLabel = fmtDateShort(lead.proximaFecha);
@@ -810,9 +810,9 @@
 
     var wa = waHref(l.telefono);
     var quickActions =
-      '<a class="qa-btn" '+(wa?('href="'+wa+'" target="_blank" rel="noopener"'):'aria-disabled="true"')+'>💬 WhatsApp</a>'+
-      '<a class="qa-btn" '+(l.telefono?('href="tel:'+escapeHtml(l.telefono)+'"'):'aria-disabled="true"')+'>📞 Llamar</a>'+
-      '<a class="qa-btn" '+(l.email?('href="mailto:'+escapeHtml(l.email)+'"'):'aria-disabled="true"')+'>✉️ Email</a>';
+      '<a class="qa-btn" '+(wa?('href="'+wa+'" target="_blank" rel="noopener"'):'aria-disabled="true"')+'>WhatsApp</a>'+
+      '<a class="qa-btn" '+(l.telefono?('href="tel:'+escapeHtml(l.telefono)+'"'):'aria-disabled="true"')+'>Llamar</a>'+
+      '<a class="qa-btn" '+(l.email?('href="mailto:'+escapeHtml(l.email)+'"'):'aria-disabled="true"')+'>Email</a>';
 
     var quoteLink = "";
     if((l.cotizaciones||[]).length){
