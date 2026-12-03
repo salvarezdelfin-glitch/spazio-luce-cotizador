@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0A0A0A">
+<title>Tu cotización · Spazio Luce</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--yellow:#F7E21A;--bg:#0A0A0A;--cream:#F4F0E6;--ink:#1b1b17;--muted:#6d6d60;--line:#e3dfcf}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--cream);font-family:'Montserrat',system-ui,sans-serif;line-height:1.5}
+  header{padding:18px 16px 6px;display:flex;justify-content:center}
+  header svg{height:64px;width:auto;overflow:visible}
+  main{max-width:720px;margin:0 auto;padding:8px 14px 60px}
+  .hoja{background:#fff;color:var(--ink);border-radius:14px;padding:22px 18px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  h1{font-family:'Playfair Display',serif;font-size:26px;margin:0 0 4px}
+  .meta{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .datos{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;background:#faf8ec;border-left:4px solid var(--yellow);padding:12px 14px;border-radius:8px;margin-bottom:18px;font-size:14px}
+  .datos small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+  .datos .ancho{grid-column:1/-1}
+  .seccion{font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8a7a00;margin:16px 0 4px}
+  .fila{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .fila .cant{color:var(--muted);font-size:12px}
+  .fila b{white-space:nowrap}
+  .total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:14px;background:#0A0A0A;color:var(--cream);border-radius:10px;font-size:18px}
+  .total b{color:var(--yellow);font-size:22px}
+  .cond{margin-top:18px;font-size:13px;color:#444}
+  .cond h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px;color:var(--ink)}
+  .cond ol{padding-left:20px;margin:0}.cond li{margin-bottom:5px}
+  .accion{margin-top:22px;background:var(--bg);color:var(--cream);border-radius:14px;padding:20px 18px}
+  .accion h2{font-family:'Playfair Display',serif;font-size:22px;margin:0 0 6px}
+  .accion p{color:#c9c3b4;font-size:13.5px;margin:0 0 14px}
+  input{width:100%;padding:14px;border-radius:10px;border:1px solid #3a3a2c;background:#16160f;color:var(--cream);font-size:16px;font-family:inherit;margin-bottom:12px}
+  .btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:14px;font-family:inherit;cursor:pointer}
+  .btn-y{background:var(--yellow);color:#0A0A0A}
+  .btn-g{background:transparent;color:var(--cream);border:1px solid #5a5a48;margin-top:10px}
+  .btn:disabled{opacity:.6}
+  .ok{background:#13261b;border:1px solid #2f7a4d;color:#bfe9cf;border-radius:12px;padding:16px;font-size:15px}
+  .centro{text-align:center;padding:60px 10px}
+  .error{color:#f27c7c;font-size:13px;margin:0 0 10px}
+  footer{text-align:center;color:#7a7a6a;font-size:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 1000 320" role="img" aria-label="Spazio Luce" xmlns="http://www.w3.org/2000/svg"><g fill="#F7E21A"><path transform="translate(-70.6,-180.3) scale(0.588,0.35)" d="M120,640 C120,560 250,515 450,515 C900,515 1500,640 1818,741 C1500,700 1000,630 600,625 C380,625 190,655 170,700 C170,730 180,745 187,757 C150,735 120,690 120,640 Z"/><path transform="rotate(180 500 160) translate(-70.6,-180.3) scale(0.588,0.35)" d="M120,640 C120,560 250,515 450,515 C900,515 1500,640 1818,741 C1500,700 1000,630 600,625 C380,625 190,655 170,700 C170,730 180,745 187,757 C150,735 120,690 120,640 Z"/></g><text x="124" y="204" textLength="752" lengthAdjust="spacing" font-family="'Playfair Display',Georgia,serif" font-size="124" font-weight="500" fill="#F4F0E6">SPAZIO LUCE</text></svg>
+</header>
+<main id="raiz"><div class="centro">Cargando tu cotización…</div></main>
+<script>
+  const SUPABASE_URL = 'https://smjktuithhvfmexysvkf.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_h7YxlJXIADT1827fFx6hyg_jtjmnmGZ';   // llave pública por diseño
+  const WA = '525651634053';
+  const raiz = document.getElementById('raiz');
+  const token = new URLSearchParams(location.search).get('t') || '';
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = n => '$' + (Number(n) || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fecha = f => new Date(f).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+  async function rpc(nombre, cuerpo) {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, { method: 'POST', headers: { apikey: SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+    if (!r.ok) throw new Error('rpc ' + r.status);
+    return r.json();
+  }
+  function noDisponible() {
+    raiz.innerHTML = `<div class="centro"><h1>Este enlace ya no está disponible</h1><p class="meta">Pudo haber vencido o haberse desactivado. Escríbenos y te mandamos uno nuevo.</p>
+      <a class="btn btn-y" href="https://wa.me/${WA}?text=${encodeURIComponent('Hola, mi enlace de cotización ya no abre.')}">Escríbenos por WhatsApp</a></div>`;
+  }
+  function dibujar(d) {
+    const s = d.snapshot;
+    let ultimaSeccion = null, filas = '';
+    (s.items || []).forEach(it => {
+      if (it.seccion && it.seccion !== ultimaSeccion) { filas += `<div class="seccion">${esc(it.seccion)}</div>`; ultimaSeccion = it.seccion; }
+      filas += `<div class="fila"><div>${esc(it.nombre)}<div class="cant">${esc(it.cantidad)}</div></div><b>${money(it.importe)}</b></div>`;
+    });
+    const cond = (s.condiciones || []).length ? `<div class="cond"><h2>Condiciones</h2><ol>${s.condiciones.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>` : '';
+    const accion = d.aceptada
+      ? `<div class="accion"><div class="ok">✅ <b>Esta cotización ya fue aceptada</b>${d.aceptada_nombre ? ' por ' + esc(d.aceptada_nombre) : ''} el ${fecha(d.aceptada_at)}. Nos pondremos en contacto contigo para el anticipo y la fecha de inicio.</div></div>`
+      : `<div class="accion" id="accion"><h2>¿Todo en orden?</h2>
+          <p>Al aceptar confirmas que estás de acuerdo con esta cotización y sus condiciones. Te contactaremos para el anticipo y la fecha de inicio.</p>
+          <input id="nombre" autocomplete="name" placeholder="Escribe tu nombre completo" maxlength="120">
+          <p class="error" id="err" hidden></p>
+          <button class="btn btn-y" id="aceptar">Acepto esta cotización</button>
+          <a class="btn btn-g" href="https://wa.me/${WA}?text=${encodeURIComponent('Hola, tengo una duda sobre mi cotización ' + s.folio)}">Tengo una duda</a></div>`;
+    raiz.innerHTML = `<div class="hoja">
+        <h1>Cotización ${esc(s.folio)}</h1><p class="meta">${fecha(s.fecha)}</p>
+        <div class="datos"><div><small>Cliente</small>${esc(s.cliente)}</div><div><small>Vigente hasta</small>${fecha(d.expira_at)}</div>${s.proyecto ? `<div class="ancho"><small>Proyecto</small>${esc(s.proyecto)}</div>` : ''}</div>
+        ${filas}
+        <div class="total"><span>Total</span><b>${money(s.total)}</b></div>
+        ${s.nota ? `<p class="cond"><b>Nota:</b> ${esc(s.nota)}</p>` : ''}${cond}</div>${accion}
+      <footer>Spazio Luce · Ingeniería, diseño, obra e iluminación · Naucalpan, Edo. de México</footer>`;
+    const btn = document.getElementById('aceptar');
+    if (btn) btn.onclick = async () => {
+      const nombre = document.getElementById('nombre').value.trim(), err = document.getElementById('err');
+      err.hidden = true;
+      if (nombre.length < 2) { err.textContent = 'Escribe tu nombre completo para poder aceptar.'; err.hidden = false; return; }
+      btn.disabled = true; btn.textContent = 'Enviando…';
+      try {
+        const r = await rpc('propuesta_aceptar', { p_token: token, p_nombre: nombre });
+        if (!r || !r.ok) throw new Error(r && r.error);
+        document.getElementById('accion').innerHTML = `<div class="ok">🎉 <b>¡Gracias, ${esc(nombre)}!</b><br>Recibimos tu aceptación de la cotización ${esc(s.folio)}. Nos pondremos en contacto contigo muy pronto para el anticipo y la fecha de inicio.</div>
+          <a class="btn btn-g" href="https://wa.me/${WA}?text=${encodeURIComponent('Hola, acepté la cotización ' + s.folio)}">Escribirnos por WhatsApp</a>`;
+      } catch (e) {
+        btn.disabled = false; btn.textContent = 'Acepto esta cotización';
+        err.textContent = 'No se pudo enviar. Revisa tu conexión e inténtalo otra vez, o escríbenos por WhatsApp.'; err.hidden = false;
+      }
+    };
+  }
+  (async () => {
+    if (!/^[0-9a-f]{32}$/.test(token)) return noDisponible();
+    try { const d = await rpc('propuesta_ver', { p_token: token }); d ? dibujar(d) : noDisponible(); }
+    catch (e) { raiz.innerHTML = '<div class="centro"><h1>No pudimos cargar tu cotización</h1><p class="meta">Revisa tu conexión e inténtalo de nuevo.</p></div>'; }
+  })();
+</script>
+</body>
+</html>

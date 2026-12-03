@@ -538,6 +538,10 @@
   .margen-interno { border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 14px; line-height: 1.5; border: 1px solid var(--border); background: var(--bg); }
   .margen-interno small { display: block; color: var(--text-secondary); margin-top: 4px; font-size: 12px; }
   .margen-ok { border-color: var(--green); } .margen-medio { border-color: var(--gold); } .margen-mal { border-color: var(--red); }
+  .pr-tabla { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  .pr-tabla th, .pr-tabla td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: top; }
+  .pr-tabla th { color: var(--text-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .pr-igual { opacity: .55; } .pr-sube { color: var(--red); } .pr-baja { color: var(--green); }
   .oculto-simple { display: none !important; }
   .menu-toggle { display: block; margin: 8px 16px; font-size: 13px; }
   .pill-opcion { background: var(--accent-soft); color: var(--accent); margin-left: 6px; font-size: 10px; }

@@ -24,7 +24,7 @@ let currentAccessToken = null;
 // inyección SQL. Lo que sí se arma con texto es la URL (tabla, id, orden): un id
 // como "1&id=gt.0" colaría un filtro extra y podría tocar más filas de las
 // previstas. Aquí se valida contra listas y patrones estrictos antes de pedir nada.
-const SB_TABLES = new Set(['clientes', 'cotizaciones', 'gastos', 'crm_leads', 'producto_fotos', 'directorio', 'prospectos', 'ajustes', 'obras', 'obra_pagos', 'plantillas', 'app_users']);
+const SB_TABLES = new Set(['clientes', 'cotizaciones', 'gastos', 'crm_leads', 'producto_fotos', 'directorio', 'prospectos', 'ajustes', 'obras', 'obra_pagos', 'plantillas', 'app_users', 'catalogo_precios', 'catalogo_cambios', 'propuestas']);
 function sbTable(name) {
   if (!SB_TABLES.has(name)) throw new Error('Tabla no permitida: ' + name);
   return name;
@@ -265,7 +265,7 @@ function showToast(msg) {
 
 // Versión que se ve abajo a la izquierda (para comprobar que la app ya se actualizó).
 // Se cambia en cada publicación.
-const APP_VERSION = '4 dic 2026 · Opciones A/B/C, revisión de renglones, margen interno y menú simple';
+const APP_VERSION = '5 dic 2026 · Enlace para que el cliente acepte y actualizar precios del catálogo';
 
 function showApp() {
   document.getElementById('loginScreen').classList.add('hidden');
@@ -392,7 +392,7 @@ async function confirmNewPassword() {
 }
 
 function showView(view) {
-  ['dashboard','clientes','directorio','cotizador','presupuestos','contabilidad','reportes','recibo','ciclo','obras','obra','revision'].forEach(v => {
+  ['dashboard','clientes','directorio','cotizador','presupuestos','contabilidad','reportes','recibo','ciclo','obras','obra','revision','precios'].forEach(v => {
     document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
   });
   document.querySelectorAll('.nav-item').forEach(el => {
@@ -406,6 +406,7 @@ function showView(view) {
   if (view === 'ciclo') prepareCiclo();
   if (view === 'obras') prepareObras();
   if (view === 'revision') prepareRevision();
+  if (view === 'precios') preparePrecios();
   window.scrollTo(0, 0);
 }
 
@@ -2151,6 +2152,7 @@ async function refreshAll() {
   if (cotizacionesRaw) window.__cotizaciones = cotizacionesRaw;
   if (clientesRaw) window.__clientesCache = clientesRaw;
   if (typeof cargarObras === 'function') await cargarObras();
+  if (typeof cargarPropuestas === 'function') await cargarPropuestas();
   const cotizaciones = window.__cotizaciones || [];
   const clientes = window.__clientesCache || [];
 

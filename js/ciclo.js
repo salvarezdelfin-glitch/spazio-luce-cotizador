@@ -48,6 +48,7 @@ function cicloEtapa(q) {
 function cicloToca(q) {
   if (cicloEtapa(q) !== 'espera') return false;
   if (!cicloEsLider(q)) return false;   // varias opciones de lo mismo: se le da seguimiento una sola vez
+  if (typeof propuestaAceptada === 'function' && propuestaAceptada(q)) return false;   // ya aceptó: falta confirmar, no insistirle
   if (q.proximo_contacto) return q.proximo_contacto <= hoyISO();
   const n = cicloSeg(q).length;
   return cicloDias(cicloUltimoToque(q)) >= SEG_ESPERA[Math.min(n, SEG_ESPERA.length - 1)];
@@ -261,7 +262,7 @@ function cicloFiltrar(lista) {
     if (t && !dirNorm([q.client, q.folio, q.phone, q.address].join(' ')).includes(t)) return false;
     const e = cicloEtapa(q);
     switch (cicloFiltro) {
-      case 'accion': return e === 'pormandar' || cicloToca(q);
+      case 'accion': return e === 'pormandar' || cicloToca(q) || (e === 'espera' && typeof propuestaAceptada === 'function' && !!propuestaAceptada(q));
       case 'pormandar': return e === 'pormandar';
       case 'espera': return e === 'espera';
       case 'ganada': return e === 'ganada';
@@ -272,7 +273,7 @@ function cicloFiltrar(lista) {
 }
 function cicloConteos(lista) {
   const c = { accion: 0, pormandar: 0, espera: 0, ganada: 0, perdida: 0, todas: lista.length };
-  lista.forEach(q => { const e = cicloEtapa(q); c[e]++; if (e === 'pormandar' || cicloToca(q)) c.accion++; });
+  lista.forEach(q => { const e = cicloEtapa(q); c[e]++; if (e === 'pormandar' || cicloToca(q) || (e === 'espera' && typeof propuestaAceptada === 'function' && propuestaAceptada(q))) c.accion++; });
   return c;
 }
 function cicloEstadoTexto(q) {
@@ -293,6 +294,7 @@ function cicloBotonesFila(q) {
   if (e === 'pormandar') {
     return `<button class="btn-accent-sm" style="width:auto;" onclick="reprintQuote(${q.id})">📲 Mandar al cliente</button>
       <button class="btn-ghost-sm" onclick="cicloMarcarEnviada(cicloQ(${q.id}), 'Otro')" title="Si ya se la diste en persona o por otro medio">Ya se la mandé</button>
+      <button class="btn-ghost-sm" onclick="propuestaAbrir(${q.id})" title="Un enlace para que el cliente vea su cotización y la acepte desde el celular">🔗 Enlace para que la acepte</button>
       <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">➕ Otra opción</button>`;
   }
   if (e === 'espera') {
@@ -302,6 +304,7 @@ function cicloBotonesFila(q) {
       <button class="btn-ghost-sm" onclick="cicloPerdida(${q.id})">❌ Se perdió</button>
       <button class="btn-ghost-sm" onclick="cicloYaHable(${q.id})" title="Anotar que ya hablaste con el cliente">📞 Ya le hablé</button>
       <button class="btn-ghost-sm" onclick="cicloMasTarde(${q.id})">⏰ Después</button>
+      <button class="btn-ghost-sm" onclick="propuestaAbrir(${q.id})" title="Un enlace para que el cliente vea su cotización y la acepte desde el celular">🔗 Enlace para que la acepte</button>
       <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">➕ Otra opción</button>${abrir}`;
   }
   if (e === 'ganada') return obraBotonCotizacionHtml(q) + abrir;
@@ -319,6 +322,7 @@ function cicloFilaHtml(q) {
       <span class="pill ${ETAPA_PILL[e]}">${ETAPA_TXT[e]}${toca ? ' · toca seguimiento' : ''}</span>
     </div>
     <div class="ciclo-estado">${cicloEstadoTexto(q)}</div>
+    ${typeof propuestaEstadoHtml === 'function' ? propuestaEstadoHtml(q) : ''}
     <div class="ciclo-fila-botones">${cicloBotonesFila(q)}</div>
   </div>`;
 }
@@ -370,7 +374,10 @@ function renderHoy(cotizaciones) {
   const ganadasSinObra = cotizaciones.filter(q => cicloEtapa(q) === 'ganada' && !q.obra_omitida && !obraDeCotizacion(q.id)).map(q =>
     hoyFila(q, 'ganada, falta crear su obra', `<button class="btn-accent-sm" style="width:auto;" onclick="ofrecerCrearObra(${q.id})">🏗️ Crear obra</button><button class="btn-ghost-sm" title="Fue solo venta de material, no necesita obra" onclick="obraOmitir(${q.id})">Solo venta</button>`));
   const porCobrar = typeof obrasPorCobrar === 'function' ? obrasPorCobrar() : [];
+  const aceptadas = typeof propuestaAceptada === 'function' ? cotizaciones.filter(q => cicloEtapa(q) === 'espera' && propuestaAceptada(q)).map(q =>
+    hoyFila(q, '🎉 el cliente la aceptó con el enlace', `<button class="btn-accent-sm" style="width:auto;" onclick="cicloGanada(${q.id})">✅ Confirmar: se ganó</button>`)) : [];
   const grupos = [
+    hoyGrupo('🎉 El cliente aceptó', aceptadas),
     hoyGrupo('📤 Por mandar al cliente', porMandar),
     hoyGrupo('🔔 Dar seguimiento', seguir),
     hoyGrupo('🏗️ Ganadas sin obra', ganadasSinObra),
@@ -405,6 +412,7 @@ function alMostrarReciboCiclo(quote) {
     <div class="recibo-ciclo-botones">
       ${mandada ? '' : `<button class="btn-ghost-sm" onclick="cicloMarcarEnviada(cicloQ(${q.id}), 'Otro')">✔ Ya se la mandé</button>`}
       <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">➕ Otra opción</button>
+      <button class="btn-ghost-sm" onclick="propuestaAbrir(${q.id})" title="Un enlace para que el cliente vea su cotización y la acepte desde el celular">🔗 Enlace para que la acepte</button>
       <button class="btn-ghost-sm" onclick="showView('ciclo')">📂 Ir a Mis cotizaciones</button>
       ${typeof guardarComoPlantilla === 'function' && (q.items || []).some(it => it && it.section) ? `<button class="btn-ghost-sm" onclick="guardarComoPlantilla(${q.id})">📑 Guardar como plantilla</button>` : ''}
     </div>
@@ -520,6 +528,7 @@ async function cargarPerfilMenu() {
   window.__perfil = (yo && yo.perfil) || 'completo';
   aplicarMenuSegunPerfil();
   if (typeof cargarMargenMinimo === 'function') cargarMargenMinimo().catch(e => console.warn('margen', e));
+  if (typeof cargarPreciosCatalogo === 'function') cargarPreciosCatalogo().catch(e => console.warn('precios', e));
 }
 (function enlazarPerfil() {
   const ant = window.showApp;

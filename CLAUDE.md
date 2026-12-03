@@ -20,7 +20,7 @@ contactos, contabilidad, reportes y CRM. **JavaScript puro (sin build) + Supabas
 
 ## Estructura
 - `index.html` — la app (login, menú, todas las pantallas y ventanas emergentes). Los scripts se cargan al final, en este orden:
-  `catalog.js`, `importers.js`, `app.js`, `directorio.js`, `prospectos.js`, `margen.js`, `condiciones.js`, `facil.js`, `guardar-en-carpeta.js`, `ciclo.js`, `obras.js`, `plantillas.js`, `calidad.js`.
+  `catalog.js`, `importers.js`, `app.js`, `directorio.js`, `prospectos.js`, `margen.js`, `condiciones.js`, `facil.js`, `guardar-en-carpeta.js`, `ciclo.js`, `obras.js`, `plantillas.js`, `calidad.js`, `precios.js`, `propuestas.js`.
 - `js/app.js` — núcleo: acceso a Supabase (`sbSelectRaw/sbInsert/sbUpdate/sbDelete`, con listas permitidas: `SB_TABLES`, `sbId`, `sbOrder`),
   Dashboard/Inicio, Cotizador (catálogo, filas por pieza / por caja-m² / por m² de persiana), Presupuestos, recibo (hoja de la cotización),
   Contabilidad, Reportes, seguimiento, login.
@@ -39,6 +39,8 @@ contactos, contabilidad, reportes y CRM. **JavaScript puro (sin build) + Supabas
   se carga después de `guardar-en-carpeta.js`), **Revisar datos**, y los avisos al guardar (`folioLibre`, `confirmarDatosCotizacion`). También trae la ventana emergente `cicloModal`.
 - `js/obras.js` — Obras (cobros, gastos, ganancia real), botones **Cobré / Gasté** y resumen de dinero del Inicio; `ingresosCobrados()` es la fuente única de ingresos.
 - `js/calidad.js` — avisos de renglones raros al importar y al guardar (`problemasRenglones`), opciones A/B/C de una cotización (cada opción es su propia fila con `grupo_id` y `opcion`; el seguimiento lo lleva solo la primera), y el **margen interno** (`margenCotizacion`: lo vendido sin IVA contra el costo LAB del catálogo; nunca se imprime). El margen mínimo (meta, 30 %) vive en `ajustes` (clave `margen_minimo`).
+- `js/precios.js` — **Actualizar precios** sin editar código: se sube una lista (Excel/CSV/PDF) o un % por familia, la app empareja cada producto con el catálogo, recalcula el precio al cliente con la MISMA relación precio/costo que ya tenía (÷0.70×1.16, ×1.40, ×1.40×1.16…), muestra antes→ahora y aplica solo lo marcado. Se guarda en `catalogo_precios` (encima de `js/catalog.js`, que NO se edita) y cada lote en `catalogo_cambios` para deshacer. Mismo costo = mismo precio (nunca cambia centavos). Si un usuario sube una lista por el chat, usar este mismo cálculo (`calcularCambio`) y revisar la vista previa antes de aplicar.
+- `js/propuestas.js` + `aceptar.html` — enlace público para que el cliente vea y acepte su cotización. Token de 128 bits, vence a los 30 días, se desactiva desde la app; la página solo llama a las funciones SQL `propuesta_ver` / `propuesta_aceptar` (no lee tablas). Lo que ve el cliente es `snapshotDe(q)` (conceptos, importes, total, condiciones; nunca costos, margen, teléfono ni correo). Si la cotización cambia, la app marca el enlace como desactualizado. Que acepte NO crea la obra: aparece en «Qué hacer hoy» para confirmar.
 - `js/plantillas.js` — guardar un presupuesto como plantilla y reutilizarlo.
 - `css/styles.css` — todos los estilos (tema oscuro con dorado). `sw.js` — PWA (red primero, caché como respaldo).
 - `crm/index.html` — CRM de leads (archivo único, sincronizado con las cotizaciones). `assets/Formato-Spazio-Luce.xlsx` — formato de Excel

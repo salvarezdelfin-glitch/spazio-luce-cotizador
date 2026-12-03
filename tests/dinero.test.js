@@ -29,9 +29,9 @@ function entorno(hoy) {
   vm.createContext(ctx);
   vm.runInContext(['round2', 'fmtMoney', 'waPhone', 'diasDesde', 'enMes', 'nextFolioNumber', 'escapeHtml'].map(n => extraer(app, n)).join('\n') +
     '\nfunction todayForDateInput(){return new Date().toISOString().slice(0,10)}' +
-    '\nfunction dirNorm(s){return String(s||"").toLowerCase()}\nlet currentUser={email:"t@t"};', ctx);
+    '\nfunction dirNorm(s){return String(s||"").toLowerCase()}\nlet currentUser={email:"t@t"};\nconst ALCANCE_TEXTO="Todos los trabajos no incluidos serán motivo de cotización por separado.";', ctx);
   vm.runInContext(leer('js/catalog.js'), ctx);
-  ['js/ciclo.js', 'js/obras.js', 'js/calidad.js'].forEach(f => vm.runInContext(leer(f), ctx, { filename: f }));
+  ['js/ciclo.js', 'js/obras.js', 'js/calidad.js', 'js/precios.js', 'js/propuestas.js'].forEach(f => vm.runInContext(leer(f), ctx, { filename: f }));
   return ctx;
 }
 const run = (ctx, code) => vm.runInContext(code, ctx);
@@ -117,4 +117,38 @@ test('opciones: el seguimiento lo lleva una sola opción del grupo', () => {
     {id:2, grupo_id:'g1', opcion:'B', estatus:'Enviada', fecha:'2026-10-01T00:00:00Z'}]`);
   assert.equal(run(ctx, `cicloToca(__cotizaciones[0])`), true);
   assert.equal(run(ctx, `cicloToca(__cotizaciones[1])`), false);
+});
+
+test('precios: el precio nuevo conserva la fórmula de cada familia y no mezcla 12W con 18W', () => {
+  const ctx = entorno();
+  const r = JSON.parse(run(ctx, `(() => {
+    const todos = Object.values(CATALOG).flat();
+    const tek = todos.find(p => p.coverage && p.labBox != null), led = todos.find(p => p.lab != null && /Panel Slim/.test(p.name)), ehg = todos.find(p => p.labPerM2 != null);
+    const idx = indiceCatalogo();
+    return JSON.stringify({
+      tek: { c: calcularCambio(tek, tek.labBox * 1.1), lab: tek.labBox },
+      led: { c: calcularCambio(led, 100) }, ehg: { c: calcularCambio(ehg, 200) },
+      porM2: calcularCambio(tek, tek.labM2).unidad, porCaja: calcularCambio(tek, tek.labBox).unidad,
+      mayus: emparejarProducto(tek.name.toUpperCase(), idx).tipo,
+      distinto: emparejarProducto('Panel Slim de 99W Redondo', idx),
+      sinCambio: calcularCambio(led, led.lab).precioNuevo === led.price,
+    });
+  })()`));
+  const r2 = n => Math.round(n * 100) / 100;       // el costo se redondea a centavos y de ahí sale el precio, igual que en el catálogo
+  assert.equal(r.tek.c.campos.priceBox, r2(r2(r.tek.lab * 1.1) * (1.16 / 0.7)));
+  assert.equal(r.led.c.campos.price, 162.4);      // 100 × 1.40 × 1.16
+  assert.equal(r.ehg.c.campos.pricePerM2, 280);   // 200 × 1.40
+  assert.equal(r.porM2, 'por m²');
+  assert.equal(r.porCaja, 'por caja');
+  assert.equal(r.mayus, 'exacto');
+  assert.equal(r.distinto, null);
+  assert.equal(r.sinCambio, true);                // subir 0 % deja el mismo precio
+});
+
+test('enlace del cliente: lo que se comparte nunca lleva costos, teléfono ni correo', () => {
+  const ctx = entorno();
+  const snap = run(ctx, `JSON.stringify(snapshotDe({folio:'SL-1', client:'Ana', phone:'5511112222', email:'a@a.com', address:'Calle 1', total:100, fecha:'2026-12-01',
+    condiciones:null, items:[{name:'Piso', cajas:2, m2:8, priceBox:50, lab:30, labBox:30, importe:100}]}))`);
+  assert.ok(!/5511112222|a@a\.com|"lab|priceBox/.test(snap), snap);
+  assert.ok(/2 cajas/.test(snap));
 });

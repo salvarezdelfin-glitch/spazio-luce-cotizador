@@ -86,6 +86,7 @@
       <button class="nav-item" data-view="presupuestos" onclick="showView('presupuestos')" title="Hacer un presupuesto escribiendo los conceptos y precios, o subiendo un Excel/PDF">📋 Presupuesto a mano</button>
       <button class="nav-item" data-view="contabilidad" onclick="showView('contabilidad')">💵 Contabilidad</button>
       <button class="nav-item" data-view="reportes" onclick="showView('reportes')">📈 Reportes</button>
+      <button class="nav-item" data-view="precios" onclick="showView('precios')" title="Subir la lista nueva del proveedor y actualizar el catálogo">💲 Actualizar precios</button>
       <button class="nav-item" data-view="revision" onclick="showView('revision')" title="Lo que falta o se ve raro en los datos">🧹 Revisar datos</button>
       <a class="nav-item" href="crm/" style="text-decoration:none;">🗂️ CRM</a>
     </nav>
@@ -672,6 +673,7 @@
     <div id="view-obras" class="hidden"></div>
     <div id="view-obra" class="hidden"></div>
     <div id="view-revision" class="hidden"></div>
+    <div id="view-precios" class="hidden"></div>
 
     <div id="view-recibo" class="hidden">
       <div class="topbar no-print">
@@ -726,6 +728,8 @@
 <script src="js/obras.js"></script>
 <script src="js/plantillas.js"></script>
 <script src="js/calidad.js"></script>
+<script src="js/precios.js"></script>
+<script src="js/propuestas.js"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
