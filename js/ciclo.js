@@ -415,9 +415,7 @@ function alMostrarReciboCiclo(quote) {
       <button class="btn-ghost-sm" onclick="propuestaAbrir(${q.id})" title="Un enlace para que el cliente vea su cotización y la acepte desde el celular">🔗 Enlace para que la acepte</button>
       <button class="btn-ghost-sm" onclick="showView('ciclo')">📂 Ir a Mis cotizaciones</button>
       ${typeof guardarComoPlantilla === 'function' && (q.items || []).some(it => it && it.section) ? `<button class="btn-ghost-sm" onclick="guardarComoPlantilla(${q.id})">📑 Guardar como plantilla</button>` : ''}
-    </div>
-    <div class="panel" style="margin-top:16px;"><h3>Margen mínimo</h3><p class="ciclo-p">La app avisa (solo a ustedes) cuando una cotización deja menos de este margen. Súbanlo o bájenlo conforme vayan corrigiendo precios.</p>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><div class="input-wrap" style="max-width:120px;"><input id="margenMinInput" type="number" min="1" max="99" value="${MARGEN_MINIMO}" /></div><span>%</span><button class="btn-accent-sm" style="width:auto;" onclick="guardarMargenMinimo()">Guardar</button></div></div>`;
+    </div>`;
 }
 (function enlazarRecibo() {
   const ant = window.alMostrarRecibo;
@@ -481,7 +479,9 @@ function renderRevision() {
       ${p.length ? `<div class="revision-resumen">${graves ? `<b>${graves}</b> cosa${graves > 1 ? 's' : ''} importante${graves > 1 ? 's' : ''} por arreglar` : '✅ Nada importante pendiente'} · ${p.length - graves} sugerencia${p.length - graves === 1 ? '' : 's'}</div>` : ''}
       ${p.length ? p.map(x => `<div class="quote-row"><div class="revision-txt">${x.grave ? '🔴' : '🟡'} ${x.texto}</div><div class="quote-row-actions">${x.boton}</div></div>`).join('')
         : '<div class="empty-state">✅ Todo en orden. Los datos están completos.</div>'}
-    </div>`;
+    </div>
+    <div class="panel" style="margin-top:16px;"><h3>Margen mínimo</h3><p class="ciclo-p">La app avisa (solo a ustedes) cuando una cotización deja menos de este margen. Súbanlo o bájenlo conforme vayan corrigiendo precios.</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><div class="input-wrap" style="max-width:120px;"><input id="margenMinInput" type="number" min="1" max="99" value="${MARGEN_MINIMO}" /></div><span>%</span><button class="btn-accent-sm" style="width:auto;" onclick="guardarMargenMinimo()">Guardar</button></div></div>`;
 }
 
 // ---------- Datos confiables al guardar (solo avisos y folios; no cambian precios ni datos ya guardados) ----------
