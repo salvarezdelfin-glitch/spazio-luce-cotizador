@@ -6,10 +6,10 @@
 //
 // - "Mis cotizaciones" (vista): todas, con buscador y filtros; cada fila dice en qué paso va
 //   y trae el botón de lo que sigue. El PDF no hay que buscarlo: se vuelve a generar al abrirla.
-// - "Qué hacer hoy" (panel del Inicio): por mandar, dar seguimiento, ganadas sin obra, por cobrar.
+// - "Qué hacer hoy" (panel del Inicio): por mandar, dar seguimiento, ganadas sin cuenta de cobros, por cobrar.
 // - Seguimiento: cada contacto se anota (columna cotizaciones.seguimientos) y la app avisa
 //   cuándo toca el siguiente (a los 3, 7, 14 días…) o en la fecha que se elija.
-// - Resultado: "Se ganó" (crea la obra y el anticipo) o "Se perdió" (con el motivo).
+// - Resultado: "Se ganó" (abre la cuenta de cobros y gastos, con el anticipo) o "Se perdió" (con el motivo).
 // - "Revisar datos": lista lo que falta o está raro, sin cambiar nada solo.
 // Usa app.js (sbUpdate, refreshAll, escapeHtml, showToast, fmtMoney, waPhone, diasDesde…) y obras.js.
 
@@ -107,8 +107,6 @@ function cicloRefrescarVistas() {
   const visible = id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); };
   if (visible('view-ciclo')) renderCiclo();
   if (visible('view-revision')) renderRevision();
-  if (visible('view-obras') && typeof renderObras === 'function') renderObras();
-  if (visible('view-obra') && typeof renderObraDetalle === 'function') renderObraDetalle();
 }
 
 // ---------- Mandada ----------
@@ -210,8 +208,8 @@ function cicloGanada(id) {
   const yaObra = typeof obraDeCotizacion === 'function' && obraDeCotizacion(id);
   cicloModal({
     titulo: '✅ ¡Se ganó!', sub: `${escapeHtml(q.client)} · ${escapeHtml(q.folio)} · ${fmtMoney(q.total)}`,
-    html: yaObra ? '<p class="ciclo-p">Esta cotización ya tiene su obra. Solo se marcará como ganada.</p>' : `
-      <p class="ciclo-p">Se marca como ganada y se crea la <b>obra</b> para llevar lo que cobras y lo que gastas.</p>
+    html: yaObra ? '<p class="ciclo-p">Esta cotización ya lleva sus cobros y gastos. Solo se marcará como ganada.</p>' : `
+      <p class="ciclo-p">Se marca como ganada y se abre su cuenta para llevar lo que cobras y lo que gastas.</p>
       <div class="field"><label>¿Ya te dio anticipo? Monto recibido (si no, déjalo vacío)</label>
         <div class="input-wrap"><input id="cicloAnticipo" type="number" min="0" step="0.01" placeholder="Ej. ${sugerido.toFixed(2)} (la mitad)" /></div></div>
       <div class="field"><label>¿Cómo te pagó?</label><div class="input-wrap"><select id="cicloMetodo">${cicloOpciones(METODOS_COBRO)}</select></div></div>`,
@@ -226,7 +224,7 @@ function cicloGanada(id) {
         await cicloCerrarHermanas(id);
         if (yaObra) { cicloRefrescarVistas(); showToast('Marcada como ganada'); return; }
         const obra = await crearObraDeCotizacion(cicloQ(id), { anticipo: monto, metodo });
-        if (obra) { showToast('¡Ganada! Obra creada'); abrirObra(obra.id); }
+        if (obra) { showToast('¡Ganada! Anota lo que te paguen con 💵 Cobré'); cicloRefrescarVistas(); }
       } },
       { texto: 'Cancelar', clase: 'link-btn', fn: cicloCerrarModal },
     ],
@@ -323,6 +321,7 @@ function cicloFilaHtml(q) {
     </div>
     <div class="ciclo-estado">${cicloEstadoTexto(q)}</div>
     ${typeof propuestaEstadoHtml === 'function' ? propuestaEstadoHtml(q) : ''}
+    ${typeof cuentaResumenHtml === 'function' ? cuentaResumenHtml(q) : ''}
     <div class="ciclo-fila-botones">${cicloBotonesFila(q)}</div>
   </div>`;
 }
@@ -372,7 +371,7 @@ function renderHoy(cotizaciones) {
     hoyFila(q, `<span class="pill-seguir">${cicloSeg(q).length ? 'último contacto hace ' + cicloDias(cicloUltimoToque(q)) + ' d' : 'hace ' + cicloDias(q.fecha) + ' días sin respuesta'}</span>`,
       `<button class="btn-accent-sm" style="width:auto;" onclick="cicloSeguir(${q.id})">📲 Escribirle</button><button class="btn-ghost-sm" onclick="cicloGanada(${q.id})">✅ Ganó</button><button class="btn-ghost-sm" onclick="cicloPerdida(${q.id})">❌ Perdió</button>`));
   const ganadasSinObra = cotizaciones.filter(q => cicloEtapa(q) === 'ganada' && !q.obra_omitida && !obraDeCotizacion(q.id)).map(q =>
-    hoyFila(q, 'ganada, falta crear su obra', `<button class="btn-accent-sm" style="width:auto;" onclick="ofrecerCrearObra(${q.id})">🔨 Crear obra</button><button class="btn-ghost-sm" title="Fue solo venta de material, no necesita obra" onclick="obraOmitir(${q.id})">Solo venta</button>`));
+    hoyFila(q, 'ganada, falta llevar sus cobros', `<button class="btn-accent-sm" style="width:auto;" onclick="ofrecerCrearObra(${q.id})">💰 Llevar cobros</button><button class="btn-ghost-sm" title="Fue solo venta de material, no necesita llevar cobros y gastos" onclick="obraOmitir(${q.id})">Solo venta</button>`));
   const porCobrar = typeof obrasPorCobrar === 'function' ? obrasPorCobrar() : [];
   const aceptadas = typeof propuestaAceptada === 'function' ? cotizaciones.filter(q => cicloEtapa(q) === 'espera' && propuestaAceptada(q)).map(q =>
     hoyFila(q, '🎉 el cliente la aceptó con el enlace', `<button class="btn-accent-sm" style="width:auto;" onclick="cicloGanada(${q.id})">✅ Confirmar: se ganó</button>`)) : [];
@@ -380,7 +379,7 @@ function renderHoy(cotizaciones) {
     hoyGrupo('🎉 El cliente aceptó', aceptadas),
     hoyGrupo('📤 Por mandar al cliente', porMandar),
     hoyGrupo('🔔 Dar seguimiento', seguir),
-    hoyGrupo('🔨 Ganadas sin obra', ganadasSinObra),
+    hoyGrupo('💰 Ganadas: falta llevar sus cobros', ganadasSinObra),
     hoyGrupo('💰 Por cobrar', porCobrar),
   ].join('');
   panel.innerHTML = `<h3>📌 Qué hacer hoy</h3>
@@ -450,11 +449,11 @@ function revisionProblemas() {
     grave: 1, texto: `<b>${escapeHtml(q.client)}</b> (${escapeHtml(q.folio)}) tiene total $0: revisa si los precios se leyeron bien.`,
     boton: `<button class="btn-ghost-sm" onclick="editQuote(${q.id})">✏️ Revisar</button>` }));
   cots.filter(q => cicloEtapa(q) === 'ganada' && !q.obra_omitida && !obraDeCotizacion(q.id)).forEach(q => items.push({
-    grave: 1, texto: `<b>${escapeHtml(q.client)}</b> (${escapeHtml(q.folio)}) está ganada pero no tiene obra: no se sabe cuánto falta por cobrar.`,
-    boton: `<button class="btn-ghost-sm" onclick="ofrecerCrearObra(${q.id})">🔨 Crear obra</button>` }));
-  obras.filter(o => ['Terminada', 'Entregada'].includes(o.estatus) && !gastos.some(g => g.obra_id === o.id)).forEach(o => items.push({
-    grave: 1, texto: `La obra de <b>${escapeHtml(o.cliente)}</b> ya terminó y no tiene gastos: sin costos no se sabe si ganaron dinero.`,
-    boton: `<button class="btn-ghost-sm" onclick="abrirObra(${o.id})">Abrir obra</button>` }));
+    grave: 1, texto: `<b>${escapeHtml(q.client)}</b> (${escapeHtml(q.folio)}) está ganada pero no lleva sus cobros: no se sabe cuánto falta por cobrar.`,
+    boton: `<button class="btn-ghost-sm" onclick="ofrecerCrearObra(${q.id})">💰 Llevar cobros</button>` }));
+  obras.filter(o => obraResumen(o).total > 0 && obraResumen(o).saldo <= 0.5 && !gastos.some(g => g.obra_id === o.id)).forEach(o => items.push({
+    grave: 1, texto: `El trabajo de <b>${escapeHtml(o.cliente)}</b> ya se cobró completo y no tiene gastos anotados: sin costos no se sabe si ganaron dinero.`,
+    boton: `<button class="btn-ghost-sm" onclick="cuentaTrabajoAbrir(${o.id})">💰 Cobros y gastos</button>` }));
   cots.filter(q => cicloEtapa(q) === 'espera' && cicloDias(q.fecha) > 30 && !q.proximo_contacto).forEach(q => items.push({
     grave: 0, texto: `<b>${escapeHtml(q.client)}</b> (${escapeHtml(q.folio)}, ${fmtMoney(q.total)}) lleva ${cicloDias(q.fecha)} días sin resolverse: ¿se ganó o se perdió?`,
     boton: `<button class="btn-ghost-sm" onclick="cicloGanada(${q.id})">✅ Se ganó</button><button class="btn-ghost-sm" onclick="cicloPerdida(${q.id})">❌ Se perdió</button>` }));
@@ -508,7 +507,7 @@ function confirmarDatosCotizacion(quote) {
 
 // ---------- Menú simple para quien lo necesite (columna app_users.perfil = 'simple') ----------
 // Deja solo lo del día a día; un botón permite ver todo el menú. No quita ningún permiso.
-const MENU_SIMPLE = new Set(['dashboard', 'ciclo', 'obras', 'cotizador', 'presupuestos']);
+const MENU_SIMPLE = new Set(['dashboard', 'ciclo', 'cotizador', 'presupuestos']);
 function menuCompletoElegido() { try { return localStorage.getItem('sl_menu_completo') === '1'; } catch (e) { return false; } }
 function aplicarMenuSegunPerfil() {
   const simple = window.__perfil === 'simple' && !menuCompletoElegido();

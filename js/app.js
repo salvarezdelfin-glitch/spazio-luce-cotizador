@@ -265,7 +265,7 @@ function showToast(msg) {
 
 // Versión que se ve abajo a la izquierda (para comprobar que la app ya se actualizó).
 // Se cambia en cada publicación.
-const APP_VERSION = '5 dic 2026 · Enlace de cotización con tarjeta en WhatsApp e ícono de Obras nuevo';
+const APP_VERSION = '5 dic 2026 · Sin sección Obras: cobros y gastos dentro de Mis cotizaciones';
 
 function showApp() {
   document.getElementById('loginScreen').classList.add('hidden');
@@ -392,11 +392,11 @@ async function confirmNewPassword() {
 }
 
 function showView(view) {
-  ['dashboard','clientes','directorio','cotizador','presupuestos','contabilidad','reportes','recibo','ciclo','obras','obra','revision','precios'].forEach(v => {
+  ['dashboard','clientes','directorio','cotizador','presupuestos','contabilidad','reportes','recibo','ciclo','revision','precios'].forEach(v => {
     document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
   });
   document.querySelectorAll('.nav-item').forEach(el => {
-    el.classList.toggle('active', el.dataset.view === (view === 'obra' ? 'obras' : view));
+    el.classList.toggle('active', el.dataset.view === view);
   });
   if (view === 'cotizador') prepareNewQuote();
   if (view === 'presupuestos') preparePresupuestos();
@@ -404,7 +404,6 @@ function showView(view) {
   if (view === 'reportes') refreshReportes();
   if (view === 'directorio') prepareDirectorio();
   if (view === 'ciclo') prepareCiclo();
-  if (view === 'obras') prepareObras();
   if (view === 'revision') prepareRevision();
   if (view === 'precios') preparePrecios();
   window.scrollTo(0, 0);

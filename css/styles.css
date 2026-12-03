@@ -542,6 +542,10 @@
   .pr-tabla th, .pr-tabla td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; vertical-align: top; }
   .pr-tabla th { color: var(--text-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
   .pr-igual { opacity: .55; } .pr-sube { color: var(--red); } .pr-baja { color: var(--green); }
+  .cuenta-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 8px; }
+  .cuenta-resumen span { display: block; font-size: 11px; color: var(--text-secondary); }
+  .cuenta-resumen b { font-size: 16px; }
+  .cuenta-tit { font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--text-secondary); margin: 16px 0 6px; }
   .oculto-simple { display: none !important; }
   .menu-toggle { display: block; margin: 8px 16px; font-size: 13px; }
   .pill-opcion { background: var(--accent-soft); color: var(--accent); margin-left: 6px; font-size: 10px; }
