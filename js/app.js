@@ -265,7 +265,7 @@ function showToast(msg) {
 
 // Versión que se ve abajo a la izquierda (para comprobar que la app ya se actualizó).
 // Se cambia en cada publicación.
-const APP_VERSION = '5 dic 2026 · Sin sección Obras: cobros y gastos dentro de Mis cotizaciones';
+const APP_VERSION = '5 dic 2026 · Diseño renovado: logo sin caja, íconos de línea y títulos de la marca';
 
 function showApp() {
   document.getElementById('loginScreen').classList.add('hidden');

@@ -376,13 +376,13 @@ function renderHoy(cotizaciones) {
   const aceptadas = typeof propuestaAceptada === 'function' ? cotizaciones.filter(q => cicloEtapa(q) === 'espera' && propuestaAceptada(q)).map(q =>
     hoyFila(q, '🎉 el cliente la aceptó con el enlace', `<button class="btn-accent-sm" style="width:auto;" onclick="cicloGanada(${q.id})">✅ Confirmar: se ganó</button>`)) : [];
   const grupos = [
-    hoyGrupo('🎉 El cliente aceptó', aceptadas),
-    hoyGrupo('📤 Por mandar al cliente', porMandar),
-    hoyGrupo('🔔 Dar seguimiento', seguir),
-    hoyGrupo('💰 Ganadas: falta llevar sus cobros', ganadasSinObra),
-    hoyGrupo('💰 Por cobrar', porCobrar),
+    hoyGrupo('El cliente aceptó', aceptadas),
+    hoyGrupo('Por mandar al cliente', porMandar),
+    hoyGrupo('Dar seguimiento', seguir),
+    hoyGrupo('Ganadas: falta llevar sus cobros', ganadasSinObra),
+    hoyGrupo('Por cobrar', porCobrar),
   ].join('');
-  panel.innerHTML = `<h3>📌 Qué hacer hoy</h3>
+  panel.innerHTML = `<h3>Qué hacer hoy</h3>
     ${grupos || '<div class="empty-state">✅ Todo al día. No hay nada pendiente por hacer hoy.</div>'}
     <div style="margin-top:12px;"><button class="btn-ghost-sm" onclick="showView('ciclo')">📂 Ver todas mis cotizaciones</button></div>`;
 }
