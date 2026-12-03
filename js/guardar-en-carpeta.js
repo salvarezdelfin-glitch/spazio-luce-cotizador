@@ -119,7 +119,7 @@
       } else if (h.tagName === 'TABLE') {
         const encabezado = h.querySelector('thead');
         const filas = Array.from(h.querySelectorAll('tbody tr'));
-        filas.forEach((tr, i) => nueva(i === 0 ? [barra, encabezado, tr] : [tr], i === 0 ? {} : { fila: tr }));
+        filas.forEach((tr, i) => nueva(i === 0 ? [barra, encabezado, tr] : [tr], i === 0 ? {} : (tr.classList.contains('sec-subtotal') ? { juntoAlAnterior: true } : { fila: tr })));
         if (!filas.length) nueva([barra, h]);
         barra = null;
       } else if (cl.contains('recibo-totals')) {

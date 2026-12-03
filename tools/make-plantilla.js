@@ -1,7 +1,7 @@
 const ExcelJS = require('exceljs');
 const OUT = require('path').join(__dirname, '..', 'assets', 'Formato-Spazio-Luce.xlsx');
 
-const AMARILLO = 'FFF0D94D', CLARO = 'FFFFF8D6', NEGRO = 'FF0B0B09', GRIS = 'FFEEEEEE';
+const AMARILLO = 'FFF7E21A', CLARO = 'FFFFF8D6', NEGRO = 'FF0B0B09', GRIS = 'FFEEEEEE';
 const ALCANCE = 'Todos los trabajos no incluidos en este presupuesto serán motivo de cotización por separado.';
 const CONDICIONES = [
   ALCANCE,
@@ -23,7 +23,9 @@ const bordes = { top: borde, left: borde, bottom: borde, right: borde };
 
 function hojaPresupuesto(wb, nombre, conEjemplo) {
   const ws = wb.addWorksheet(nombre, { views: [{ state: 'frozen', ySplit: PRIMERA - 1, showGridLines: false }] });
-  ws.columns = [{ width: 24 }, { width: 52 }, { width: 11 }, { width: 10 }, { width: 16 }, { width: 16 }];
+  ws.columns = [{ width: 24 }, { width: 62 }, { width: 10 }, { width: 10 }, { width: 16 }, { width: 18 }];
+  ws.pageSetup = { orientation: 'portrait', paperSize: 1, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 }, printTitlesRow: `${PRIMERA - 1}:${PRIMERA - 1}` };
+  ws.headerFooter.oddFooter = '&LSpazio Luce&RPágina &P de &N';
 
   ws.mergeCells('A1:F1');
   const t = ws.getCell('A1');
@@ -64,7 +66,7 @@ function hojaPresupuesto(wb, nombre, conEjemplo) {
   enc.forEach((txt, c) => {
     const cell = ws.getCell(PRIMERA - 1, c + 1);
     cell.value = txt;
-    cell.font = { bold: true, color: { argb: 'FFF0D94D' } };
+    cell.font = { bold: true, color: { argb: AMARILLO } };
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NEGRO } };
     cell.alignment = { horizontal: c >= 2 ? 'center' : 'left', vertical: 'middle' };
     cell.border = bordes;
@@ -95,18 +97,26 @@ function hojaPresupuesto(wb, nombre, conEjemplo) {
     fila.getCell(6).value = { formula: `IF(AND(D${r}<>"",E${r}<>""),D${r}*E${r},"")` };
     fila.getCell(6).numFmt = '$#,##0.00';
     fila.getCell(6).font = { bold: true };
+    fila.getCell(1).dataValidation = {
+      type: 'list', allowBlank: true, showErrorMessage: false,
+      formulae: ['"Eléctrico,Iluminación,Plomería,Albañilería,Impermeabilización,Herrería,Carpintería,Pintura,Acabados,Pisos y muros,Persianas y cortinas,Instalación,Mano de obra,Materiales"'],
+    };
     fila.getCell(3).dataValidation = {
       type: 'list', allowBlank: true,
       formulae: ['"pza,m²,m,ml,caja,kg,lote,serv,jgo,par,día,hora"'],
     };
   }
+  // Aviso visual: un concepto escrito sin precio se marca en rojo claro (para no olvidarlo).
+  ws.addConditionalFormatting({ ref: `A${PRIMERA}:F${ULTIMA}`, rules: [{ type: 'expression', formulae: [`AND($B${PRIMERA}<>"",$E${PRIMERA}="")`], style: { fill: { type: 'pattern', pattern: 'solid', bgColor: { argb: 'FFFFD9D9' } } } }] });
   const tot = ULTIMA + 2;
   ws.getCell('E' + tot).value = 'TOTAL';
   ws.getCell('E' + tot).font = { bold: true };
   ws.getCell('E' + tot).alignment = { horizontal: 'right' };
   ws.getCell('F' + tot).value = { formula: `SUM(F${PRIMERA}:F${ULTIMA})` };
   ws.getCell('F' + tot).numFmt = '$#,##0.00';
-  ws.getCell('F' + tot).font = { bold: true, size: 12 };
+  ws.getCell('F' + tot).font = { bold: true, size: 13 };
+  ws.getCell('F' + tot).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: AMARILLO } };
+  ws.getCell('E' + tot).font = { bold: true, size: 12 };
   return ws;
 }
 
@@ -157,9 +167,11 @@ function hojaPresupuesto(wb, nombre, conEjemplo) {
     ['7. Revisa los renglones que aparecen, elige IVA si hace falta y pulsa Generar. Todavía puedes corregir cualquier cosa antes.', false],
     ['', false],
     ['Notas:', true],
-    ['• Si un concepto no tiene precio todavía, déjalo con precio vacío y complétalo en la app.', false],
+    ['• Si un concepto no tiene precio todavía, déjalo con precio vacío (la fila se pone en rojo claro) y complétalo en la app.', false],
+    ['• SECCIÓN tiene una lista para elegir (Eléctrico, Plomería, Impermeabilización…), pero también puedes escribir la tuya.', false],
+    ['• Todo lo de las condiciones y el total se calcula en la app; este archivo solo trae renglones.', false],
     ['• No cambies los títulos de las columnas ni muevas las filas de arriba: la app los usa para entender el archivo.', false],
-    ['• La hoja "Ejemplo" muestra cómo queda ya llenado; no se sube, solo se lee la primera hoja.', false],
+    ['• La hoja "Ejemplo" muestra cómo queda ya llenado. La app lee la hoja con más contenido (sin contar Condiciones ni Ejemplo), así que puedes llenar la primera sin borrar nada.', false],
   ];
   lineas.forEach(([txt, negrita], k) => {
     const c = wi.getCell('A' + (k + 1));

@@ -614,3 +614,30 @@
 
   .sev { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
   .sev-rojo { background: var(--red); } .sev-amarillo { background: var(--gold); }
+
+  /* ===== Presupuesto a mano: renglones ordenados y legibles ===== */
+  .presu-headers, .presu-row { display: grid; grid-template-columns: 26px minmax(110px, 1.1fr) minmax(220px, 3fr) 56px 70px 100px 110px 34px; gap: 8px; align-items: start; }
+  .presu-headers { padding: 0 10px 6px; }
+  #presupuestoRows { gap: 10px; }
+  .presu-row { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+  .presu-row:focus-within { border-color: rgba(247,226,26,.55); }
+  .presu-row .pr-num { height: 40px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 12px; font-weight: 700; }
+  .presu-row input, .presu-row textarea { width: 100%; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font: inherit; font-size: 14px; outline: none; }
+  .presu-row textarea { resize: none; line-height: 1.4; min-height: 40px; overflow-y: auto; }
+  .presu-row input { height: 40px; }
+  .presu-row input:focus, .presu-row textarea:focus { border-color: var(--accent); }
+  .presu-row input::placeholder, .presu-row textarea::placeholder { color: #6b6b5c; }
+  .presu-row .ps-qty, .presu-row .ps-price { text-align: right; }
+  .presu-row .ps-import { text-align: right; font-weight: 700; color: var(--accent); background: transparent; border-color: transparent; }
+  .presu-row .remove-row-btn { height: 40px; width: 34px; padding: 0; }
+  @media (max-width: 900px) {
+    .presu-headers { display: none; }
+    .presu-row { grid-template-columns: 1fr 1fr 1fr 34px; grid-template-areas: "sec sec sec del" "con con con con" "un qty pr imp"; }
+    .presu-row .pr-num { display: none; }
+    .presu-row .ps-section { grid-area: sec; } .presu-row .ps-name { grid-area: con; } .presu-row .ps-unit { grid-area: un; }
+    .presu-row .ps-qty { grid-area: qty; } .presu-row .ps-price { grid-area: pr; } .presu-row .ps-import { grid-area: imp; text-align: left; }
+    .presu-row .remove-row-btn { grid-area: del; }
+  }
+  /* hoja: subtotal por sección */
+  #reciboCard .sec-subtotal td { text-align: right; font-size: 11px; color: #6b6b60; border-top: 1px solid #d8d3be; padding-top: 7px; letter-spacing: .02em; }
+  #reciboCard .sec-subtotal td strong { color: inherit; }

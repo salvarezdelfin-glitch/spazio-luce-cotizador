@@ -114,7 +114,7 @@ function parsePdfPages(pages) {
 
       // Total del propio documento: la app ya recalcula el total sola, importarlo
       // como renglón duplicaría el importe real.
-      if (/^\s*(SUMA|SUB\s*-?\s*TOTAL|GRAN\s*TOTAL|TOTAL)\b/i.test(lineText)) { pending = ''; return; }
+      if (/^\s*(SUMA|SUB\s*-?\s*TOTAL|GRAN\s*TOTAL|TOTAL|IMPORTE\s+CON\s+LETRA|I\.?\s?V\.?\s?A\.?|DESCUENTO|RETENCI[OÓ]N)\b/i.test(lineText) || /\b(sub\s*-?\s*total|total)\s*:\s*\$/i.test(lineText)) { pending = ''; return; }
 
       const money = [...lineText.matchAll(/\$\s*([\d,]+\.\d{2})/g)];
       if (money.length === 0) {
@@ -123,6 +123,12 @@ function parsePdfPages(pages) {
         // Encabezado de la tabla o datos del documento: no son parte de un concepto.
         if (/\b(CONCEPTO|DESCRIPCI[OÓ]N)\b.*\b(CANT|P\.?\s?U|IMPORTE|PRECIO)/i.test(lineText)) { pending = ''; return; }
         if (/^(CLIENTE|FOLIO|FECHA|OBRA|PROYECTO|DIRECCI[OÓ]N|NOTA)\b\s*[:\/]/i.test(lineText)) return;
+        // Continuación de la descripción del renglón anterior (empieza con minúscula y no hay un concepto nuevo empezado).
+        if (!pending && rows.length && /^[a-záéíóúñ(]/.test(lineText)) {
+          const anterior = rows[rows.length - 1];
+          if (anterior.name.length < 260) anterior.name = (anterior.name + ' ' + lineText).trim();
+          return;
+        }
         // Un concepto largo envuelve en 2-3 líneas y solo la última trae
         // UN/CANT/PRECIO: esta línea es el inicio real del nombre, se pega a la
         // siguiente línea que sí traiga precio.
@@ -132,9 +138,19 @@ function parsePdfPages(pages) {
 
       const amounts = money.map(m => parseFloat(m[1].replace(/,/g, '')));
       const before = lineText.slice(0, lineText.indexOf(money[0][0])).trim();
-      const { name: rest, qty, unit } = splitQtyUnit(before);
-      const name = (pending + ' ' + rest).trim().replace(/^\d+\s+/, '').trim();   // sin el número de renglón del documento
+      let { name: rest, qty, unit } = splitQtyUnit(before);
+      const claveCantUn = before.match(/^(\S{3,})\s+(\d+(?:\.\d+)?)\s+(PIEZAS?|PZAS?|SERVICIOS?|JUEGOS?|LOTES?|M2|ML|KG|UNIDAD(?:ES)?)\s+(.+)$/i);
+      if (claveCantUn) {
+        const u = claveCantUn[3].toLowerCase();
+        qty = parseFloat(claveCantUn[2]); unit = /^pi|^pz/.test(u) ? 'pza' : /^serv/.test(u) ? 'serv' : /^jue/.test(u) ? 'jgo' : /^lot/.test(u) ? 'lte' : u;
+        rest = (/\d/.test(claveCantUn[1]) && claveCantUn[1].length >= 6 ? '' : claveCantUn[1] + ' ') + claveCantUn[4];   // un código con números no es parte del nombre
+      }
+      rest = rest.replace(/\s+[\d,]+\.\d{2}\s*$/, '').trim();                      // monto sin $ que quedó pegado al final
+      let name = (pending + ' ' + rest).trim().replace(/^\d+\s+/, '').trim();   // sin el número de renglón del documento
       pending = '';
+      // Hay tablas donde la descripción queda partida arriba y abajo de la línea del precio: no se pierde el importe,
+      // se deja el renglón marcado para que se escriba su descripción.
+      if ((!name || name.length < 3) && amounts[amounts.length - 1] > 0 && (amounts.length >= 2 || qty > 0)) name = 'Renglón ' + (rows.length + 1) + ' (revisar la descripción)';
       if (!name || name.length < 3) return;
 
       // Con dos montos es la tabla real P.U. / Importe: el primero es el precio
@@ -279,10 +295,21 @@ function parsePdfProveedor(pages) {
   return { rows, fullText: allLines.join('\n'), esProveedor: true, nota: notas.join(' ').slice(0, 300) };
 }
 
+// Un libro de Excel puede traer varias hojas (a veces la primera está vacía): se usa la que más contenido tiene,
+// sin contar las de ayuda del formato (Condiciones, Ejemplo, Cómo se llena).
+function hojaPrincipal(wb) {
+  let mejor = wb.SheetNames[0], max = -1;
+  wb.SheetNames.forEach(n => {
+    if (/condicion|ejemplo|c[oó]mo se llena|instruc/i.test(n)) return;
+    const filas = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', blankrows: false });
+    const celdas = filas.reduce((s, f) => s + f.filter(c => String(c).trim() !== '').length, 0);
+    if (celdas > max) { max = celdas; mejor = n; }
+  });
+  return wb.Sheets[mejor];
+}
 async function readSheetRows(file) {
   const workbook = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
-  const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  return XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', blankrows: false });
+  return XLSX.utils.sheet_to_json(hojaPrincipal(workbook), { header: 1, defval: '', blankrows: false });
 }
 
 // Convierte las filas de una hoja de Excel en filas de concepto. Un documento
@@ -329,6 +356,8 @@ function parseSheetRows(raw) {
     // renglón de arriba ("Color: IVORY", "CORTINA CON FALSOS.") que se pega a ese concepto.
     if (filled.length === 1 && typeof filled[0] === 'string' && !/^[\d.,$\s-]+$/.test(filled[0])) {
       const texto = String(filled[0]).trim();
+      // Avisos al pie («ESTE PRESUPUESTO NO INCLUYE I.V.A», «Vigencia…», «Forma de pago…»): no son una sección nueva.
+      if (/^(este presupuesto|nota|notas|observaciones|no incluye|condiciones|vigencia|forma de pago|precios sujetos|sujeto a)\b/i.test(texto)) continue;
       if (rows.length && /:/.test(texto) && texto.length <= 80) {
         rows[rows.length - 1].name += ' (' + texto.replace(/:\s*/, ' ').toLowerCase() + ')';
       } else if (rows.length && /\.$/.test(texto) && texto.length <= 80) {
@@ -356,7 +385,8 @@ function parseSheetRows(raw) {
     rows.push({
       name: name.replace(/^ZZ[A-Z]{2}\s+/, ''), qty, price,
       unit: col.unit >= 0 ? String(r[col.unit] || '').trim() : '',
-      section: col.section >= 0 ? String(r[col.section] || '').trim() : currentSection,
+      // Si el Excel marca las secciones con renglones de un solo título («Plomería»), esas mandan; si no, la columna de sección.
+      section: currentSection || (col.section >= 0 ? String(r[col.section] || '').trim() : ''),
     });
   }
   return { rows, folio };
@@ -419,7 +449,7 @@ function parseCondicionesHoja(wb) {
 // Lee el Excel completo: renglones + datos del cliente + condiciones.
 async function leerExcelCompleto(file) {
   const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', cellDates: true });
-  const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', blankrows: false });
+  const raw = XLSX.utils.sheet_to_json(hojaPrincipal(wb), { header: 1, defval: '', blankrows: false });
   const { rows, folio } = parseSheetRows(raw);
   return { rows, folio, meta: parseExcelMeta(raw), condiciones: parseCondicionesHoja(wb) };
 }

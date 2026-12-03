@@ -413,6 +413,7 @@ function alMostrarReciboCiclo(quote) {
       ${mandada ? '' : `<button class="btn-ghost-sm" onclick="cicloMarcarEnviada(cicloQ(${q.id}), 'Otro')">✔ Ya se la mandé</button>`}
       <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">Otra opción</button>
       <button class="btn-ghost-sm" onclick="propuestaAbrir(${q.id})" title="Un enlace para que el cliente vea su cotización y la acepte desde el celular">Enlace para que la acepte</button>
+      <button class="btn-ghost-sm" onclick="bajarExcelCotizacion(${q.id})" title="Una copia en Excel de lo que lleva el PDF">Bajar en Excel</button>
       <button class="btn-ghost-sm" onclick="showView('ciclo')">Ir a Mis cotizaciones</button>
       ${typeof guardarComoPlantilla === 'function' && (q.items || []).some(it => it && it.section) ? `<button class="btn-ghost-sm" onclick="guardarComoPlantilla(${q.id})">Guardar como plantilla</button>` : ''}
     </div>`;

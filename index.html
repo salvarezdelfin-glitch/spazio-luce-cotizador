@@ -526,9 +526,10 @@
         </details>
 
         <div class="lista-titulo">Tus renglones</div>
-        <div class="col-headers" style="grid-template-columns: 1.6fr 2fr .7fr .6fr .8fr .9fr auto;">
-          <div>Sección</div><div>Concepto</div><div>Un</div><div>Cant</div><div>P. Unitario</div><div>Importe</div><div></div>
+        <div class="col-headers presu-headers">
+          <div>#</div><div>Sección</div><div>Concepto</div><div>Un</div><div>Cant.</div><div>P. Unitario</div><div>Importe</div><div></div>
         </div>
+        <datalist id="presuSecciones"></datalist>
         <div id="presupuestoRows" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
         <button class="add-row-btn" onclick="addPresuRow()">+ Agregar renglón manual</button>
 

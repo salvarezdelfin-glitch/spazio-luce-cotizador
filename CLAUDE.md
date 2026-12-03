@@ -26,7 +26,7 @@ contactos, contabilidad, reportes y CRM. **JavaScript puro (sin build) + Supabas
   Contabilidad, Reportes, seguimiento, login.
 - `js/catalog.js` — catálogo de productos y precios (iluminación, candiles, pisos y muros, persianas EHG, cortinas…), grupos de navegación y ayudas.
 - `js/importers.js` — leer Excel, PDF, Word e **imágenes (OCR con Tesseract.js en el navegador)** y convertirlos en renglones. Incluye el lector de
-  cotizaciones de proveedor (tabla sin "$") y el lector genérico de tablas; también lee el formato de Excel de Spazio Luce.
+  cotizaciones de proveedor (tabla sin "$") y el lector genérico de tablas; también lee el formato de Excel de Spazio Luce. Ajustes hechos con archivos REALES (sus PDF/Excel están en Downloads): descripción que sigue debajo del precio se pega al renglón de arriba; formato CLAVE/CANT/UNIDAD; se saltan «Importe con letra», IVA, subtotal y totales; el nombre del cliente/empresa repetido no es sección; Excel con varias hojas usa la de más contenido (`hojaPrincipal`). En `calidad.js`: `quitarResumenes`, `limpiarSecciones`, `totalesDelDocumento` y la comparación «lo leído vs. total del documento». Al tocar el lector, probar con esos archivos reales (la suma debe coincidir con el total del documento) y correr las pruebas.
 - `js/guardar-en-carpeta.js` — genera el **PDF** (paginación propia: cortes solo entre bloques, pie fijo, hoja blanca o negra) y lo guarda en una
   carpeta de la computadora (File System Access API, solo Chrome/Edge). También expone `window.spazioPdf` para WhatsApp/“Ver / Imprimir PDF”.
 - `js/directorio.js`, `js/prospectos.js` — Directorio (clientes, trabajadores, proveedores, aliados, servicios), comparador de precios y prospectos.

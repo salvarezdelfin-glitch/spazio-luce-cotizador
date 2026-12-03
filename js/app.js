@@ -265,7 +265,7 @@ function showToast(msg) {
 
 // Versión que se ve abajo a la izquierda (para comprobar que la app ya se actualizó).
 // Se cambia en cada publicación.
-const APP_VERSION = '5 dic 2026 · Sin emojis: diseño limpio y profesional';
+const APP_VERSION = '5 dic 2026 · Lectura más precisa de PDF y Excel, comparación con el total y formato Excel renovado';
 
 function showApp() {
   document.getElementById('loginScreen').classList.add('hidden');
@@ -1416,7 +1416,7 @@ function renderRecibopresupuesto(quote, fechaObj, fmt, contactoLine) {
       <div class="presupuesto-section-bar">${sec.name.toUpperCase()}</div>
       <table>
         <thead><tr><th>No.</th><th>Concepto</th><th>Un</th><th>Cant.</th><th>P. Unitario</th><th>Importe</th></tr></thead>
-        <tbody>${rows}</tbody>
+        <tbody>${rows}${sections.length > 1 ? `<tr class="sec-subtotal"><td colspan="5">Subtotal ${escapeHtml(sec.name)}</td><td><strong>${fmtMoney(sec.items.reduce((t, it) => t + (Number(it.importe) || 0), 0))}</strong></td></tr>` : ''}</tbody>
       </table>
     `;
   }).join('');
@@ -1683,23 +1683,37 @@ function addPresuRow(prefill) {
   const wrap = document.createElement('div');
   wrap.className = 'presu-row';
   wrap.id = id;
-  wrap.style.cssText = 'display:grid;grid-template-columns:1.6fr 2fr .7fr .6fr .8fr .9fr auto;gap:8px;align-items:center;';
+  const v = k => (prefill && prefill[k] != null && prefill[k] !== '' ? escapeHtml(prefill[k]) : '');
   wrap.innerHTML = `
-    <input placeholder="Sección" class="ps-section" value="${prefill && prefill.section ? escapeHtml(prefill.section) : ''}" oninput="recalcPresuTotals()" />
-    <input placeholder="Concepto" class="ps-name" value="${prefill && prefill.name ? escapeHtml(prefill.name) : ''}" oninput="recalcPresuTotals()" />
-    <input placeholder="Un" class="ps-unit" value="${prefill && prefill.unit ? escapeHtml(prefill.unit) : ''}" oninput="recalcPresuTotals()" />
-    <input placeholder="1" type="number" min="0" class="ps-qty" value="${prefill && prefill.qty ? prefill.qty : 1}" oninput="recalcPresuTotals()" />
-    <input placeholder="0.00" type="number" min="0" class="ps-price" value="${prefill && prefill.price ? prefill.price : ''}" oninput="recalcPresuTotals()" />
-    <input placeholder="$0.00" class="ps-import" disabled />
-    <button class="remove-row-btn" onclick="document.getElementById('${id}').remove(); recalcPresuTotals();">✕</button>
+    <div class="pr-num" aria-hidden="true"></div>
+    <input placeholder="Sección (ej. Eléctrico)" aria-label="Sección" class="ps-section" list="presuSecciones" value="${v('section')}" oninput="recalcPresuTotals()" />
+    <textarea rows="1" placeholder="Concepto: qué se va a hacer o suministrar" aria-label="Concepto" class="ps-name" oninput="presuAjustarAlto(this);recalcPresuTotals()">${v('name')}</textarea>
+    <input placeholder="Un" aria-label="Unidad" class="ps-unit" value="${v('unit')}" oninput="recalcPresuTotals()" />
+    <input placeholder="1" aria-label="Cantidad" type="number" min="0" step="any" inputmode="decimal" class="ps-qty" value="${prefill && prefill.qty ? prefill.qty : 1}" oninput="recalcPresuTotals()" />
+    <input placeholder="0.00" aria-label="Precio unitario" type="number" min="0" step="any" inputmode="decimal" class="ps-price" value="${prefill && prefill.price ? prefill.price : ''}" oninput="recalcPresuTotals()" />
+    <input placeholder="$0.00" aria-label="Importe" class="ps-import" disabled tabindex="-1" />
+    <button class="remove-row-btn" title="Quitar este renglón" aria-label="Quitar este renglón" onclick="document.getElementById('${id}').remove(); recalcPresuTotals();">✕</button>
   `;
   document.getElementById('presupuestoRows').appendChild(wrap);
+  presuAjustarAlto(wrap.querySelector('.ps-name'));
   recalcPresuTotals();
+}
+// El concepto crece según lo que se escribe (los trabajos de obra llevan descripciones largas).
+function presuAjustarAlto(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight + 2, 220) + 'px'; }
+// Secciones ya usadas en este presupuesto + las más comunes, para elegirlas sin escribir.
+const PRESU_SECCIONES_COMUNES = ['Eléctrico', 'Iluminación', 'Plomería', 'Albañilería', 'Impermeabilización', 'Herrería', 'Carpintería', 'Pintura', 'Acabados', 'Pisos y muros', 'Persianas y cortinas', 'Instalación', 'Mano de obra', 'Materiales'];
+function presuActualizarSecciones() {
+  const usadas = [...document.querySelectorAll('.presu-row .ps-section')].map(i => i.value.trim()).filter(Boolean);
+  const todas = [...new Set(usadas.concat(PRESU_SECCIONES_COMUNES))];
+  const dl = document.getElementById('presuSecciones');
+  if (dl) dl.innerHTML = todas.map(x => '<option value="' + escapeHtml(x) + '">').join('');
 }
 
 function recalcPresuTotals() {
   let subtotal = 0;
-  document.querySelectorAll('.presu-row').forEach(row => {
+  presuActualizarSecciones();
+  document.querySelectorAll('.presu-row').forEach((row, n) => {
+    const num = row.querySelector('.pr-num'); if (num) num.textContent = n + 1;
     const qty = parseFloat(row.querySelector('.ps-qty').value) || 0;
     const price = parseFloat(row.querySelector('.ps-price').value) || 0;
     const importe = qty * price;

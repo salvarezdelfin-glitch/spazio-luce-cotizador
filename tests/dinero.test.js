@@ -31,7 +31,7 @@ function entorno(hoy) {
     '\nfunction todayForDateInput(){return new Date().toISOString().slice(0,10)}' +
     '\nfunction dirNorm(s){return String(s||"").toLowerCase()}\nlet currentUser={email:"t@t"};\nconst ALCANCE_TEXTO="Todos los trabajos no incluidos serán motivo de cotización por separado.";', ctx);
   vm.runInContext(leer('js/catalog.js'), ctx);
-  ['js/ciclo.js', 'js/obras.js', 'js/calidad.js', 'js/precios.js', 'js/propuestas.js'].forEach(f => vm.runInContext(leer(f), ctx, { filename: f }));
+  ['js/importers.js', 'js/ciclo.js', 'js/obras.js', 'js/calidad.js', 'js/precios.js', 'js/propuestas.js'].forEach(f => vm.runInContext(leer(f), ctx, { filename: f }));
   return ctx;
 }
 const run = (ctx, code) => vm.runInContext(code, ctx);
@@ -143,6 +143,29 @@ test('precios: el precio nuevo conserva la fórmula de cada familia y no mezcla 
   assert.equal(r.mayus, 'exacto');
   assert.equal(r.distinto, null);
   assert.equal(r.sinCambio, true);                // subir 0 % deja el mismo precio
+});
+
+test('lectura de PDF (casos de archivos reales): clave/cantidad/unidad, sin renglones de IVA ni resumen, y total del documento', () => {
+  const ctx = entorno();
+  const r = JSON.parse(run(ctx, `(() => {
+    // Cotización de proveedor con CLAVE / CANT / UNIDAD y el nombre del cliente repetido arriba
+    const p = parsePdfPages([[ 'JUAN JOSE OLIMPO ALVAREZ JIMENEZ', 'PG152628A500 1.00 PIEZA GLAMET DE 1.5 CAL.26/28 ARENA A 5.00 MTS 3,113.25 $3,113.25', 'FLETE 1.00 SERVICIO MANIOBRA 2,800.00 $2,800.00',
+      'Importe con letra: SEIS MIL OCHOCIENTOS CINCUENTA Y NUEVE PESOS 37/100 M.N. Subtotal: $5,913.25', 'I.V.A. $946.12', 'Total: $6,859.37', 'JUAN JOSE OLIMPO ALVAREZ JIMENEZ' ]]);
+    return JSON.stringify({ filas: p.rows.map(x => [x.name, x.unit, x.qty, x.price, x.section]), totales: window.__importTotales });
+  })()`));
+  assert.equal(r.filas.length, 2);
+  assert.deepEqual(r.filas[0].slice(0, 4), ['GLAMET DE 1.5 CAL.26/28 ARENA A 5.00 MTS', 'pza', 1, 3113.25]);
+  assert.deepEqual(r.filas[1].slice(0, 4), ['FLETE MANIOBRA', 'serv', 1, 2800]);
+  assert.equal(r.filas[0][4], '');                // el nombre del cliente NO es una sección
+  assert.deepEqual(r.totales, [6859.37]);
+});
+
+test('lectura de PDF: las líneas de resumen (CORTINA 1, ARTÍCULOS EXTRAS) no duplican el importe, pero un renglón normal igual a otro sí se queda', () => {
+  const ctx = entorno();
+  const r = JSON.parse(run(ctx, `JSON.stringify(quitarResumenes([
+    { name: 'Tela', qty: 2, price: 100 }, { name: 'Confección', qty: 1, price: 50 }, { name: 'CORTINA 1', qty: 1, price: 250 },
+    { name: 'Cable', qty: 1, price: 80 }, { name: 'Cable', qty: 1, price: 80 }, { name: 'Artículos extras', qty: 1, price: 80 }].map(x => x)).map(x => x.name))`));
+  assert.deepEqual(r, ['Tela', 'Confección', 'Cable', 'Cable']);
 });
 
 test('enlace del cliente: lo que se comparte nunca lleva costos, teléfono ni correo', () => {

@@ -11,3 +11,4 @@ service-account*.json
 .claude/
 
 node_modules/
+_pruebas/
