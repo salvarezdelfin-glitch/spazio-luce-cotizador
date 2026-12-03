@@ -265,7 +265,7 @@ function showToast(msg) {
 
 // Versión que se ve abajo a la izquierda (para comprobar que la app ya se actualizó).
 // Se cambia en cada publicación.
-const APP_VERSION = '5 dic 2026 · Enlace para que el cliente acepte y actualizar precios del catálogo';
+const APP_VERSION = '5 dic 2026 · Mandar directo por WhatsApp (enlace + PDF), aceptar en línea y actualizar precios';
 
 function showApp() {
   document.getElementById('loginScreen').classList.add('hidden');

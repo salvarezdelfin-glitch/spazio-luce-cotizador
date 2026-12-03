@@ -37,6 +37,7 @@
   .btn-y{background:var(--yellow);color:#0A0A0A}
   .btn-g{background:transparent;color:var(--cream);border:1px solid #5a5a48;margin-top:10px}
   .btn:disabled{opacity:.6}
+  .btn.pdf{margin-top:18px;color:var(--ink);border-color:#bdb78e;background:#faf8ec}
   .ok{background:#13261b;border:1px solid #2f7a4d;color:#bfe9cf;border-radius:12px;padding:16px;font-size:15px}
   .centro{text-align:center;padding:60px 10px}
   .error{color:#f27c7c;font-size:13px;margin:0 0 10px}
@@ -74,6 +75,7 @@
       if (it.seccion && it.seccion !== ultimaSeccion) { filas += `<div class="seccion">${esc(it.seccion)}</div>`; ultimaSeccion = it.seccion; }
       filas += `<div class="fila"><div>${esc(it.nombre)}<div class="cant">${esc(it.cantidad)}</div></div><b>${money(it.importe)}</b></div>`;
     });
+    const pdf = s.pdf ? `<a class="btn btn-g pdf" href="${SUPABASE_URL}/storage/v1/object/public/cotizaciones-pdf/${token}.pdf" target="_blank" rel="noopener">📄 Descargar el PDF</a>` : '';
     const cond = (s.condiciones || []).length ? `<div class="cond"><h2>Condiciones</h2><ol>${s.condiciones.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>` : '';
     const accion = d.aceptada
       ? `<div class="accion"><div class="ok">✅ <b>Esta cotización ya fue aceptada</b>${d.aceptada_nombre ? ' por ' + esc(d.aceptada_nombre) : ''} el ${fecha(d.aceptada_at)}. Nos pondremos en contacto contigo para el anticipo y la fecha de inicio.</div></div>`
@@ -88,7 +90,7 @@
         <div class="datos"><div><small>Cliente</small>${esc(s.cliente)}</div><div><small>Vigente hasta</small>${fecha(d.expira_at)}</div>${s.proyecto ? `<div class="ancho"><small>Proyecto</small>${esc(s.proyecto)}</div>` : ''}</div>
         ${filas}
         <div class="total"><span>Total</span><b>${money(s.total)}</b></div>
-        ${s.nota ? `<p class="cond"><b>Nota:</b> ${esc(s.nota)}</p>` : ''}${cond}</div>${accion}
+        ${s.nota ? `<p class="cond"><b>Nota:</b> ${esc(s.nota)}</p>` : ''}${cond}${pdf}</div>${accion}
       <footer>Spazio Luce · Ingeniería, diseño, obra e iluminación · Naucalpan, Edo. de México</footer>`;
     const btn = document.getElementById('aceptar');
     if (btn) btn.onclick = async () => {

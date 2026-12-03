@@ -410,6 +410,7 @@ function alMostrarReciboCiclo(quote) {
     </div>
     ${typeof margenInternoHtml === 'function' ? margenInternoHtml(q) : ''}
     <div class="recibo-ciclo-botones">
+      <button class="btn-accent-sm" style="width:auto;" onclick="propuestaMandarDirecto(${q.id})" title="Abre WhatsApp con el mensaje y un enlace donde el cliente ve la cotización, descarga el PDF y la acepta. Sin adjuntar nada.">⚡ Mandar directo por WhatsApp (enlace + PDF)</button>
       ${mandada ? '' : `<button class="btn-ghost-sm" onclick="cicloMarcarEnviada(cicloQ(${q.id}), 'Otro')">✔ Ya se la mandé</button>`}
       <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">➕ Otra opción</button>
       <button class="btn-ghost-sm" onclick="propuestaAbrir(${q.id})" title="Un enlace para que el cliente vea su cotización y la acepte desde el celular">🔗 Enlace para que la acepte</button>
