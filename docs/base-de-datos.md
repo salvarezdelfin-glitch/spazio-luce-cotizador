@@ -26,6 +26,7 @@ Solo las tablas del cotizador. Todas tienen **RLS activado**; la política es: p
   3 dic 2026 (las anteriores se dan por mandadas); el resto = esperando respuesta. Toca seguimiento a los 3, 7 y 14 días del último contacto, o en `proximo_contacto`.
 - **Ingresos**: una sola fuente, `ingresosCobrados()` en `js/obras.js` = cobros de `obra_pagos` + cotizaciones pagadas que NO tienen obra. Inicio, Contabilidad, Reportes y el
   correo semanal (Edge Function `weekly-report` v5) usan esa misma regla; así un cobro nunca se cuenta dos veces. Cuando una obra se cobra completa, su cotización queda `pagado`.
+- Opciones A/B/C: `cotizaciones.grupo_id` + `opcion` (letra). Menú por persona: `app_users.perfil` ('completo' o 'simple'; spazioluce09 = simple). Margen mínimo: fila `margen_minimo` en `ajustes`.
 - `gastos.obra_id` enlaza un gasto con su obra. Ganancia real de la obra = venta sin IVA − gastos sin IVA (se compara con la meta del 30 %).
 - Folios: `nextFolioNumber` solo cuenta folios consecutivos (hasta 5 dígitos); los de 6 dígitos (SL-647231…) eran al azar y se dejan como están. Antes de guardar, `folioLibre` evita choques.
 

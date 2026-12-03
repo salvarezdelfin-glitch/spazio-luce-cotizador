@@ -1,4 +1,4 @@
-const CACHE_NAME = 'spazio-luce-v13';
+const CACHE_NAME = 'spazio-luce-v14';
 const APP_SHELL = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const APP_SHELL = [
   './js/ciclo.js',
   './js/obras.js',
   './js/plantillas.js',
+  './js/calidad.js',
   './manifest.json',
   './assets/logo.jpg',
   './icons/icon-192.png',

@@ -1,0 +1,120 @@
+// Pruebas de las cuentas que más importan: dinero que entra y sale, ganancia de una obra, folios, etapas
+// de cada cotización y avisos de renglones raros.   Correr con:   node --test tests/
+// No necesitan internet ni la base de datos: cargan los scripts de la app en un entorno de prueba.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = path.join(__dirname, '..');
+const leer = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+// Funciones sueltas de app.js (el archivo completo necesita el navegador y Supabase).
+function extraer(src, nombre) {
+  const i = src.indexOf('function ' + nombre + '(');
+  assert.ok(i >= 0, 'No se encontró ' + nombre + ' en app.js');
+  let depth = 0, j = src.indexOf('{', i);
+  for (let k = j; k < src.length; k++) {
+    if (src[k] === '{') depth++;
+    if (src[k] === '}' && --depth === 0) return src.slice(i, k + 1);
+  }
+  throw new Error('Llaves sin cerrar en ' + nombre);
+}
+const app = leer('js/app.js');
+
+function entorno(hoy) {
+  const ctx = { console, window: null, Date: hoy ? class extends Date { constructor(...a) { super(...(a.length ? a : [hoy])); } static now() { return new Date(hoy).getTime(); } } : Date };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(['round2', 'fmtMoney', 'waPhone', 'diasDesde', 'enMes', 'nextFolioNumber', 'escapeHtml'].map(n => extraer(app, n)).join('\n') +
+    '\nfunction todayForDateInput(){return new Date().toISOString().slice(0,10)}' +
+    '\nfunction dirNorm(s){return String(s||"").toLowerCase()}\nlet currentUser={email:"t@t"};', ctx);
+  vm.runInContext(leer('js/catalog.js'), ctx);
+  ['js/ciclo.js', 'js/obras.js', 'js/calidad.js'].forEach(f => vm.runInContext(leer(f), ctx, { filename: f }));
+  return ctx;
+}
+const run = (ctx, code) => vm.runInContext(code, ctx);
+
+test('folios: continúa la secuencia real y no se salta por los folios al azar de 6 dígitos', () => {
+  const ctx = entorno();
+  assert.equal(run(ctx, `nextFolioNumber([{folio:'SL-0007'},{folio:'SL-647231'},{folio:'SL-871013'},{folio:'SL-0007-B'}])`), 'SL-0008');
+  assert.equal(run(ctx, `nextFolioNumber([])`), 'SL-0001');
+});
+
+test('ingresos: un cobro nunca se cuenta dos veces (cotización con obra vs sin obra)', () => {
+  const ctx = entorno();
+  run(ctx, `
+    window.__cotizaciones = [
+      {id:1, client:'Gio', folio:'SL-0004', pagado:true, monto_pagado:1000, total:1000, fecha_pago:'2026-12-01', iva_incluido:true},
+      {id:2, client:'Lilia', folio:'SL-0002', pagado:true, monto_pagado:500, total:500, fecha_pago:'2026-12-02', iva_incluido:true},
+    ];
+    window.__obras = [{id:10, cotizacion_id:2, cliente:'Lilia', folio:'SL-0002', total:500, iva_incluido:true}];
+    window.__obraPagos = [{obra_id:10, monto:200, fecha:'2026-12-01', concepto:'Anticipo'}, {obra_id:10, monto:300, fecha:'2026-12-02', concepto:'Finiquito'}];`);
+  const ing = JSON.parse(run(ctx, `JSON.stringify(ingresosCobrados().map(x => x.cliente + ':' + x.monto))`));
+  assert.deepEqual(ing.sort(), ['Gio:1000', 'Lilia:200', 'Lilia:300']);
+});
+
+test('obra: cobrado, saldo y ganancia real (venta sin IVA − gastos sin IVA)', () => {
+  const ctx = entorno();
+  const r = JSON.parse(run(ctx, `
+    window.__obraPagos = [{obra_id:1, monto:2190.82}];
+    window.__gastos = [{obra_id:1, monto:1160, iva_incluido:true}, {obra_id:1, monto:1500, iva_incluido:false}, {obra_id:2, monto:999, iva_incluido:true}];
+    JSON.stringify(obraResumen({id:1, total:4381.63, iva_incluido:true, anticipo_pct:50}))`));
+  assert.equal(r.cobrado, 2190.82);
+  assert.equal(r.saldo, 2190.81);
+  assert.equal(r.gastado, 2660);
+  assert.equal(r.gastadoSinIva, 2500);
+  assert.equal(r.ganancia, 1277.27);
+  assert.ok(Math.abs(r.margen - 0.338) < 0.001);
+  assert.equal(r.anticipoFalta, 0);
+});
+
+test('etapas: por mandar, esperando, ganada y perdida; seguimiento a los 3, 7 y 14 días', () => {
+  const ctx = entorno('2026-12-20T12:00:00Z');
+  const dia = n => `new Date(Date.now() - ${n} * 86400000).toISOString()`;
+  const e = q => run(ctx, `cicloEtapa(${q})`);
+  assert.equal(e(`{estatus:'Enviada', fecha:${dia(0)}}`), 'pormandar');
+  assert.equal(e(`{estatus:'Enviada', fecha:${dia(0)}, enviada_at:${dia(0)}}`), 'espera');
+  assert.equal(e(`{estatus:'Enviada', fecha:'2026-10-01T00:00:00Z'}`), 'espera');        // anterior al sistema: se da por mandada
+  assert.equal(e(`{estatus:'Aprobada', fecha:${dia(5)}}`), 'ganada');
+  assert.equal(e(`{estatus:'Enviada', pagado:true, fecha:${dia(5)}}`), 'ganada');
+  assert.equal(e(`{estatus:'Rechazada', fecha:${dia(5)}}`), 'perdida');
+  const toca = q => run(ctx, `cicloToca(${q})`);
+  assert.equal(toca(`{estatus:'Enviada', enviada_at:${dia(2)}, fecha:${dia(2)}}`), false);
+  assert.equal(toca(`{estatus:'Enviada', enviada_at:${dia(3)}, fecha:${dia(3)}}`), true);
+  assert.equal(toca(`{estatus:'Enviada', enviada_at:${dia(10)}, fecha:${dia(10)}, seguimientos:[{f:${dia(2)}}]}`), false);
+  assert.equal(toca(`{estatus:'Enviada', enviada_at:${dia(10)}, fecha:${dia(10)}, seguimientos:[{f:${dia(5)}}]}`), true);   // 2.º seguimiento a los 4 días
+  assert.equal(toca(`{estatus:'Enviada', enviada_at:${dia(1)}, fecha:${dia(1)}, proximo_contacto:'2026-12-19'}`), true);    // fecha elegida ya llegó
+  assert.equal(toca(`{estatus:'Rechazada', fecha:${dia(40)}}`), false);
+});
+
+test('renglones raros: unidades como nombre, $0 y secciones que parecen nombres', () => {
+  const ctx = entorno();
+  const prob = JSON.parse(run(ctx, `JSON.stringify(problemasRenglones([
+    {name:'lte', qty:1, price:0}, {name:'Tablero', qty:1, price:3200, section:'Eléctrico'}, {name:'Cable', qty:5, price:100, section:'Eléctrico'},
+    {name:'Contacto', qty:2, price:450, section:'JUAN JOSE OLIMPO ALVAREZ'}, {name:'Apagador', qty:2, price:80, section:'Eléctrico'}]))`));
+  assert.ok(prob.some(p => p.n === 1 && /unidad/.test(p.aviso)));
+  assert.ok(prob.some(p => p.n === 1 && /precio/.test(p.aviso)));
+  assert.ok(prob.some(p => p.n === 4 && /sección/.test(p.aviso)));
+  assert.equal(prob.filter(p => p.n === 2 || p.n === 3 || p.n === 5).length, 0);
+});
+
+test('margen interno: los productos Tekno-Step salen cerca del 30 % (costo ÷ 0.70 × 1.16)', () => {
+  const ctx = entorno();
+  const m = JSON.parse(run(ctx, `(() => {
+    const p = Object.values(CATALOG).flat().find(x => x.coverage && x.labBox != null);
+    return JSON.stringify(margenCotizacion({iva_incluido:true, items:[{name:p.name, cajas:3, priceBox:p.priceBox, importe:3*p.priceBox}]}));
+  })()`));
+  assert.ok(m.margen > 0.29 && m.margen < 0.31, 'margen ' + m.margen);
+  assert.equal(JSON.parse(run(ctx, `JSON.stringify(margenCotizacion({items:[{name:'Mano de obra', importe:500}]}).margen)`)), null);
+});
+
+test('opciones: el seguimiento lo lleva una sola opción del grupo', () => {
+  const ctx = entorno('2026-12-20T12:00:00Z');
+  run(ctx, `window.__cotizaciones = [
+    {id:1, grupo_id:'g1', opcion:'A', estatus:'Enviada', fecha:'2026-10-01T00:00:00Z'},
+    {id:2, grupo_id:'g1', opcion:'B', estatus:'Enviada', fecha:'2026-10-01T00:00:00Z'}]`);
+  assert.equal(run(ctx, `cicloToca(__cotizaciones[0])`), true);
+  assert.equal(run(ctx, `cicloToca(__cotizaciones[1])`), false);
+});

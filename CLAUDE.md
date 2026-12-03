@@ -14,12 +14,13 @@ contactos, contabilidad, reportes y CRM. **JavaScript puro (sin build) + Supabas
 - Antes de publicar: `node --check js/*.js` (no hay build ni pruebas automáticas) y cambiar `APP_VERSION` en `js/app.js`
   (es el texto que aparece abajo a la izquierda en la app; sirve para comprobar que ya se actualizó). Si agregas un archivo en `js/`,
   ponlo en `index.html` y en la lista `APP_SHELL` de `sw.js` y sube el número de `CACHE_NAME`.
+- **Pruebas automáticas** (dinero, folios, etapas, avisos, margen): `node --test tests/dinero.test.js`. Correrlas antes de publicar cambios que toquen dinero.
 - Probar en local sin instalar nada: `npx serve -l 8126` dentro de esta carpeta (o cualquier servidor estático) y abrir `http://localhost:8126`.
   Para probar pantallas sin iniciar sesión se pueden simular las llamadas a la base en la consola del navegador (`window.sbSelectRaw = ...`).
 
 ## Estructura
 - `index.html` — la app (login, menú, todas las pantallas y ventanas emergentes). Los scripts se cargan al final, en este orden:
-  `catalog.js`, `importers.js`, `app.js`, `directorio.js`, `prospectos.js`, `margen.js`, `condiciones.js`, `facil.js`, `guardar-en-carpeta.js`, `ciclo.js`, `obras.js`, `plantillas.js`.
+  `catalog.js`, `importers.js`, `app.js`, `directorio.js`, `prospectos.js`, `margen.js`, `condiciones.js`, `facil.js`, `guardar-en-carpeta.js`, `ciclo.js`, `obras.js`, `plantillas.js`, `calidad.js`.
 - `js/app.js` — núcleo: acceso a Supabase (`sbSelectRaw/sbInsert/sbUpdate/sbDelete`, con listas permitidas: `SB_TABLES`, `sbId`, `sbOrder`),
   Dashboard/Inicio, Cotizador (catálogo, filas por pieza / por caja-m² / por m² de persiana), Presupuestos, recibo (hoja de la cotización),
   Contabilidad, Reportes, seguimiento, login.
@@ -37,6 +38,7 @@ contactos, contabilidad, reportes y CRM. **JavaScript puro (sin build) + Supabas
   seguimiento con registro, "Se ganó / Se perdió", estado en la pantalla "Cotización lista" (se engancha envolviendo `alMostrarRecibo` y `enviarCotizacionPorWhatsApp`, por eso
   se carga después de `guardar-en-carpeta.js`), **Revisar datos**, y los avisos al guardar (`folioLibre`, `confirmarDatosCotizacion`). También trae la ventana emergente `cicloModal`.
 - `js/obras.js` — Obras (cobros, gastos, ganancia real), botones **Cobré / Gasté** y resumen de dinero del Inicio; `ingresosCobrados()` es la fuente única de ingresos.
+- `js/calidad.js` — avisos de renglones raros al importar y al guardar (`problemasRenglones`), opciones A/B/C de una cotización (cada opción es su propia fila con `grupo_id` y `opcion`; el seguimiento lo lleva solo la primera), y el **margen interno** (`margenCotizacion`: lo vendido sin IVA contra el costo LAB del catálogo; nunca se imprime). El margen mínimo (meta, 30 %) vive en `ajustes` (clave `margen_minimo`).
 - `js/plantillas.js` — guardar un presupuesto como plantilla y reutilizarlo.
 - `css/styles.css` — todos los estilos (tema oscuro con dorado). `sw.js` — PWA (red primero, caché como respaldo).
 - `crm/index.html` — CRM de leads (archivo único, sincronizado con las cotizaciones). `assets/Formato-Spazio-Luce.xlsx` — formato de Excel

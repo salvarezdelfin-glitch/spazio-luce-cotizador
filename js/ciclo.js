@@ -47,6 +47,7 @@ function cicloEtapa(q) {
 // ¿Ya toca darle seguimiento?
 function cicloToca(q) {
   if (cicloEtapa(q) !== 'espera') return false;
+  if (!cicloEsLider(q)) return false;   // varias opciones de lo mismo: se le da seguimiento una sola vez
   if (q.proximo_contacto) return q.proximo_contacto <= hoyISO();
   const n = cicloSeg(q).length;
   return cicloDias(cicloUltimoToque(q)) >= SEG_ESPERA[Math.min(n, SEG_ESPERA.length - 1)];
@@ -221,6 +222,7 @@ function cicloGanada(id) {
         const ok = await sbUpdate('cotizaciones', id, { estatus: 'Aprobada', fecha_cierre: hoyISO(), proximo_contacto: null });
         if (!ok) { showToast('No se pudo guardar, revisa tu conexión'); return; }
         await refreshAll();
+        await cicloCerrarHermanas(id);
         if (yaObra) { cicloRefrescarVistas(); showToast('Marcada como ganada'); return; }
         const obra = await crearObraDeCotizacion(cicloQ(id), { anticipo: monto, metodo });
         if (obra) { showToast('¡Ganada! Obra creada'); abrirObra(obra.id); }
@@ -290,7 +292,8 @@ function cicloBotonesFila(q) {
   const abrir = `<button class="btn-ghost-sm" title="Abre la cotización y el PDF; desde ahí la mandas o la guardas" onclick="reprintQuote(${q.id})">📄 Abrir / mandar PDF</button>`;
   if (e === 'pormandar') {
     return `<button class="btn-accent-sm" style="width:auto;" onclick="reprintQuote(${q.id})">📲 Mandar al cliente</button>
-      <button class="btn-ghost-sm" onclick="cicloMarcarEnviada(cicloQ(${q.id}), 'Otro')" title="Si ya se la diste en persona o por otro medio">Ya se la mandé</button>`;
+      <button class="btn-ghost-sm" onclick="cicloMarcarEnviada(cicloQ(${q.id}), 'Otro')" title="Si ya se la diste en persona o por otro medio">Ya se la mandé</button>
+      <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">➕ Otra opción</button>`;
   }
   if (e === 'espera') {
     const toca = cicloToca(q);
@@ -298,7 +301,8 @@ function cicloBotonesFila(q) {
       <button class="btn-ghost-sm" onclick="cicloGanada(${q.id})">✅ Se ganó</button>
       <button class="btn-ghost-sm" onclick="cicloPerdida(${q.id})">❌ Se perdió</button>
       <button class="btn-ghost-sm" onclick="cicloYaHable(${q.id})" title="Anotar que ya hablaste con el cliente">📞 Ya le hablé</button>
-      <button class="btn-ghost-sm" onclick="cicloMasTarde(${q.id})">⏰ Después</button>${abrir}`;
+      <button class="btn-ghost-sm" onclick="cicloMasTarde(${q.id})">⏰ Después</button>
+      <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">➕ Otra opción</button>${abrir}`;
   }
   if (e === 'ganada') return obraBotonCotizacionHtml(q) + abrir;
   return `<button class="btn-ghost-sm" onclick="cicloReabrir(${q.id})">↩ Reabrir</button>${abrir}`;
@@ -309,7 +313,7 @@ function cicloFilaHtml(q) {
   return `<div class="ciclo-fila ciclo-${e}${toca ? ' ciclo-toca' : ''}">
     <div class="ciclo-fila-top">
       <div>
-        <div class="quote-client">${escapeHtml(q.client)}</div>
+        <div class="quote-client">${escapeHtml(q.client)}${q.grupo_id ? ` <span class="pill pill-opcion">Opción ${escapeHtml(q.opcion || 'A')} de ${cicloGrupo(q).length}</span>` : ''}</div>
         <div class="quote-meta">${escapeHtml(q.folio)} · ${fmtMoney(q.total)}${q.address ? ' · ' + escapeHtml(q.address) : ''}${q.phone ? '' : ' · <span class="pill-seguir">sin teléfono</span>'}</div>
       </div>
       <span class="pill ${ETAPA_PILL[e]}">${ETAPA_TXT[e]}${toca ? ' · toca seguimiento' : ''}</span>
@@ -397,11 +401,15 @@ function alMostrarReciboCiclo(quote) {
       ? `✅ <b>Mandada</b> el ${fmtFechaCorta(q.enviada_at)}${q.canal_envio ? ' por ' + escapeHtml(q.canal_envio) : ''}. Te aviso cuándo darle seguimiento.`
       : '⚠️ <b>Todavía no se ha mandado.</b> Cuando se la mandes, la app lo anota sola; si se la diste en persona, pulsa «Ya se la mandé».'}
     </div>
+    ${typeof margenInternoHtml === 'function' ? margenInternoHtml(q) : ''}
     <div class="recibo-ciclo-botones">
       ${mandada ? '' : `<button class="btn-ghost-sm" onclick="cicloMarcarEnviada(cicloQ(${q.id}), 'Otro')">✔ Ya se la mandé</button>`}
+      <button class="btn-ghost-sm" onclick="cicloNuevaOpcion(${q.id})" title="Copiar esta cotización como otra opción para el mismo cliente">➕ Otra opción</button>
       <button class="btn-ghost-sm" onclick="showView('ciclo')">📂 Ir a Mis cotizaciones</button>
       ${typeof guardarComoPlantilla === 'function' && (q.items || []).some(it => it && it.section) ? `<button class="btn-ghost-sm" onclick="guardarComoPlantilla(${q.id})">📑 Guardar como plantilla</button>` : ''}
-    </div>`;
+    </div>
+    <div class="panel" style="margin-top:16px;"><h3>Margen mínimo</h3><p class="ciclo-p">La app avisa (solo a ustedes) cuando una cotización deja menos de este margen. Súbanlo o bájenlo conforme vayan corrigiendo precios.</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><div class="input-wrap" style="max-width:120px;"><input id="margenMinInput" type="number" min="1" max="99" value="${MARGEN_MINIMO}" /></div><span>%</span><button class="btn-accent-sm" style="width:auto;" onclick="guardarMargenMinimo()">Guardar</button></div></div>`;
 }
 (function enlazarRecibo() {
   const ant = window.alMostrarRecibo;
@@ -483,5 +491,38 @@ function confirmarDatosCotizacion(quote) {
   const tel = String(quote.phone || '').replace(/\D/g, '');
   if (tel.length < 10 && !quote.email &&
       !confirm('Esta cotización no tiene teléfono ni correo del cliente.\n\nSin eso no se le puede mandar por WhatsApp ni darle seguimiento. ¿Guardarla sin teléfono?')) return false;
+  const prob = problemasRenglones(quote.items || []);
+  if (prob.length && !confirm('Hay renglones que se ven raros:\n\n' + prob.slice(0, 6).map(p => '• ' + p.nombre + ': ' + p.aviso).join('\n') +
+      (prob.length > 6 ? '\n…y ' + (prob.length - 6) + ' más' : '') + '\n\n¿Guardar así?')) return false;
   return true;
 }
+
+// ---------- Menú simple para quien lo necesite (columna app_users.perfil = 'simple') ----------
+// Deja solo lo del día a día; un botón permite ver todo el menú. No quita ningún permiso.
+const MENU_SIMPLE = new Set(['dashboard', 'ciclo', 'obras', 'cotizador', 'presupuestos']);
+function menuCompletoElegido() { try { return localStorage.getItem('sl_menu_completo') === '1'; } catch (e) { return false; } }
+function aplicarMenuSegunPerfil() {
+  const simple = window.__perfil === 'simple' && !menuCompletoElegido();
+  document.querySelectorAll('aside nav .nav-item').forEach(el => el.classList.toggle('oculto-simple', simple && !MENU_SIMPLE.has(el.dataset.view)));
+  let btn = document.getElementById('menuToggleBtn');
+  if (window.__perfil !== 'simple') { if (btn) btn.remove(); return; }
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.id = 'menuToggleBtn'; btn.className = 'link-btn menu-toggle';
+    btn.onclick = () => { try { localStorage.setItem('sl_menu_completo', menuCompletoElegido() ? '0' : '1'); } catch (e) { /* sin almacenamiento */ } aplicarMenuSegunPerfil(); };
+    document.querySelector('aside nav').insertAdjacentElement('afterend', btn);
+  }
+  btn.textContent = simple ? '＋ Ver todo el menú' : '− Ver menos';
+}
+async function cargarPerfilMenu() {
+  const filas = await sbSelectRaw('app_users');
+  const yo = (filas || []).find(f => f.email === currentUser.email) || (filas || [])[0];
+  window.__perfil = (yo && yo.perfil) || 'completo';
+  aplicarMenuSegunPerfil();
+  if (typeof cargarMargenMinimo === 'function') cargarMargenMinimo().catch(e => console.warn('margen', e));
+}
+(function enlazarPerfil() {
+  const ant = window.showApp;
+  if (typeof ant !== 'function') return;
+  window.showApp = function () { ant.apply(this, arguments); cargarPerfilMenu().catch(e => console.warn('perfil', e)); };
+})();

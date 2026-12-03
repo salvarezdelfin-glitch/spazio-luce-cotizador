@@ -535,6 +535,12 @@
   .ciclo-chip.activo { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
   .ciclo-chip.activo b { color: var(--accent); }
   .ciclo-fila { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .margen-interno { border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 14px; line-height: 1.5; border: 1px solid var(--border); background: var(--bg); }
+  .margen-interno small { display: block; color: var(--text-secondary); margin-top: 4px; font-size: 12px; }
+  .margen-ok { border-color: var(--green); } .margen-medio { border-color: var(--gold); } .margen-mal { border-color: var(--red); }
+  .oculto-simple { display: none !important; }
+  .menu-toggle { display: block; margin: 8px 16px; font-size: 13px; }
+  .pill-opcion { background: var(--accent-soft); color: var(--accent); margin-left: 6px; font-size: 10px; }
   .ciclo-fila.ciclo-pormandar { border-left-color: var(--gold); }
   .ciclo-fila.ciclo-espera { border-left-color: var(--blue); }
   .ciclo-fila.ciclo-ganada { border-left-color: var(--green); }
