@@ -265,7 +265,7 @@ function showToast(msg) {
 
 // Versión que se ve abajo a la izquierda (para comprobar que la app ya se actualizó).
 // Se cambia en cada publicación.
-const APP_VERSION = '5 dic 2026 · Mandar directo por WhatsApp (enlace + PDF), aceptar en línea y actualizar precios';
+const APP_VERSION = '5 dic 2026 · Enlace de cotización con tarjeta en WhatsApp e ícono de Obras nuevo';
 
 function showApp() {
   document.getElementById('loginScreen').classList.add('hidden');
@@ -2463,7 +2463,7 @@ async function refreshContabilidad() {
     <div class="quote-row">
       <div>
         <div class="quote-client">${escapeHtml(g.concepto)}</div>
-        <div class="quote-meta">${fmtFechaCorta(g.fecha)} · ${escapeHtml(g.categoria || '—')}${g.proveedor ? ' · ' + escapeHtml(g.proveedor) : ''}${g.obra_id && obraPorId(g.obra_id) ? ' · 🏗️ ' + escapeHtml(obraPorId(g.obra_id).cliente) : ''}</div>
+        <div class="quote-meta">${fmtFechaCorta(g.fecha)} · ${escapeHtml(g.categoria || '—')}${g.proveedor ? ' · ' + escapeHtml(g.proveedor) : ''}${g.obra_id && obraPorId(g.obra_id) ? ' · 🔨 ' + escapeHtml(obraPorId(g.obra_id).cliente) : ''}</div>
       </div>
       <div class="quote-row-actions">
         <strong>${fmtMoney(g.monto)}</strong>

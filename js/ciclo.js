@@ -372,7 +372,7 @@ function renderHoy(cotizaciones) {
     hoyFila(q, `<span class="pill-seguir">${cicloSeg(q).length ? 'último contacto hace ' + cicloDias(cicloUltimoToque(q)) + ' d' : 'hace ' + cicloDias(q.fecha) + ' días sin respuesta'}</span>`,
       `<button class="btn-accent-sm" style="width:auto;" onclick="cicloSeguir(${q.id})">📲 Escribirle</button><button class="btn-ghost-sm" onclick="cicloGanada(${q.id})">✅ Ganó</button><button class="btn-ghost-sm" onclick="cicloPerdida(${q.id})">❌ Perdió</button>`));
   const ganadasSinObra = cotizaciones.filter(q => cicloEtapa(q) === 'ganada' && !q.obra_omitida && !obraDeCotizacion(q.id)).map(q =>
-    hoyFila(q, 'ganada, falta crear su obra', `<button class="btn-accent-sm" style="width:auto;" onclick="ofrecerCrearObra(${q.id})">🏗️ Crear obra</button><button class="btn-ghost-sm" title="Fue solo venta de material, no necesita obra" onclick="obraOmitir(${q.id})">Solo venta</button>`));
+    hoyFila(q, 'ganada, falta crear su obra', `<button class="btn-accent-sm" style="width:auto;" onclick="ofrecerCrearObra(${q.id})">🔨 Crear obra</button><button class="btn-ghost-sm" title="Fue solo venta de material, no necesita obra" onclick="obraOmitir(${q.id})">Solo venta</button>`));
   const porCobrar = typeof obrasPorCobrar === 'function' ? obrasPorCobrar() : [];
   const aceptadas = typeof propuestaAceptada === 'function' ? cotizaciones.filter(q => cicloEtapa(q) === 'espera' && propuestaAceptada(q)).map(q =>
     hoyFila(q, '🎉 el cliente la aceptó con el enlace', `<button class="btn-accent-sm" style="width:auto;" onclick="cicloGanada(${q.id})">✅ Confirmar: se ganó</button>`)) : [];
@@ -380,7 +380,7 @@ function renderHoy(cotizaciones) {
     hoyGrupo('🎉 El cliente aceptó', aceptadas),
     hoyGrupo('📤 Por mandar al cliente', porMandar),
     hoyGrupo('🔔 Dar seguimiento', seguir),
-    hoyGrupo('🏗️ Ganadas sin obra', ganadasSinObra),
+    hoyGrupo('🔨 Ganadas sin obra', ganadasSinObra),
     hoyGrupo('💰 Por cobrar', porCobrar),
   ].join('');
   panel.innerHTML = `<h3>📌 Qué hacer hoy</h3>
@@ -451,7 +451,7 @@ function revisionProblemas() {
     boton: `<button class="btn-ghost-sm" onclick="editQuote(${q.id})">✏️ Revisar</button>` }));
   cots.filter(q => cicloEtapa(q) === 'ganada' && !q.obra_omitida && !obraDeCotizacion(q.id)).forEach(q => items.push({
     grave: 1, texto: `<b>${escapeHtml(q.client)}</b> (${escapeHtml(q.folio)}) está ganada pero no tiene obra: no se sabe cuánto falta por cobrar.`,
-    boton: `<button class="btn-ghost-sm" onclick="ofrecerCrearObra(${q.id})">🏗️ Crear obra</button>` }));
+    boton: `<button class="btn-ghost-sm" onclick="ofrecerCrearObra(${q.id})">🔨 Crear obra</button>` }));
   obras.filter(o => ['Terminada', 'Entregada'].includes(o.estatus) && !gastos.some(g => g.obra_id === o.id)).forEach(o => items.push({
     grave: 1, texto: `La obra de <b>${escapeHtml(o.cliente)}</b> ya terminó y no tiene gastos: sin costos no se sabe si ganaron dinero.`,
     boton: `<button class="btn-ghost-sm" onclick="abrirObra(${o.id})">Abrir obra</button>` }));

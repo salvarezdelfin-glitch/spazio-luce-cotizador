@@ -104,8 +104,8 @@ async function obraSincronizarCotizacion(o) {
 }
 function obraBotonCotizacionHtml(q) {
   const o = obraDeCotizacion(q.id);
-  if (o) { const r = obraResumen(o); return `<button class="btn-ghost-sm" onclick="abrirObra(${o.id})">🏗️ Ver obra · cobrado ${r.pct}%</button>`; }
-  if (cicloEtapa(q) === 'ganada' && !q.obra_omitida) return `<button class="btn-accent-sm" style="width:auto;" onclick="ofrecerCrearObra(${q.id})">🏗️ Crear obra</button>`;
+  if (o) { const r = obraResumen(o); return `<button class="btn-ghost-sm" onclick="abrirObra(${o.id})">🔨 Ver obra · cobrado ${r.pct}%</button>`; }
+  if (cicloEtapa(q) === 'ganada' && !q.obra_omitida) return `<button class="btn-accent-sm" style="width:auto;" onclick="ofrecerCrearObra(${q.id})">🔨 Crear obra</button>`;
   return '';
 }
 // En la lista del Inicio: si la cotización ya tiene obra, el cobro se lleva ahí.
