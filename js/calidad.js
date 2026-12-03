@@ -268,3 +268,102 @@ function bajarExcelCotizacion(id) {
   XLSX.writeFile(wb, `Cotizacion ${limpio(q.folio)} - ${limpio(q.client)}.xlsx`);
   showToast('Excel descargado en tu carpeta Descargas');
 }
+
+// ---------- PDF sin renglones: escaneos/fotos (OCR) y explicación clara ----------
+// Marca si el último PDF leído no traía texto (es una foto o un escaneo).
+(function enlazarLecturaPdfSinTexto() {
+  const orig = window.readPdfPages;
+  if (typeof orig !== 'function') return;
+  window.readPdfPages = async function () {
+    const p = await orig.apply(this, arguments);
+    // Poco texto por página = el cuerpo es una imagen (escaneo, foto o un PDF hecho por la propia app, que solo trae encabezado y pie).
+    window.__pdfSinTexto = p.reduce((s, l) => s + l.join('').length, 0) / Math.max(1, p.length) < 250;
+    return p;
+  };
+})();
+function explicarPdfSinRenglones(trasOcr) {
+  cicloModal({
+    titulo: 'No encontré renglones con precio en este archivo',
+    html: `<p class="ciclo-p">${trasOcr ? 'Lo leí como imagen, pero no logré distinguir una tabla con cantidades y precios.' : 'El PDF se abrió bien, pero no trae una tabla con conceptos y precios que yo pueda leer.'} Prueba con una de estas opciones:</p>
+      <ol class="ciclo-pasos">
+        <li><b>Si tienes el Excel</b> de ese mismo documento, súbelo: es lo más seguro.</li>
+        <li><b>Si es una foto o captura</b> de la cotización, súbela como imagen (PNG o JPG), derecha y con buena luz.</li>
+        <li><b>Si es un presupuesto en PDF</b> hecho en computadora y aun así no sale, <b>mándame ese archivo</b> y ajusto el lector para ese formato.</li>
+        <li><b>Si no tienes nada de eso</b>, escribe los renglones a mano (los conceptos largos caben) o descarga el formato de Excel y llénalo.</li>
+      </ol>`,
+    botones: [
+      { texto: 'Descargar el formato de Excel', fn: () => { const a = document.createElement('a'); a.href = 'assets/Formato-Spazio-Luce.xlsx'; a.download = 'Formato-Spazio-Luce.xlsx'; document.body.appendChild(a); a.click(); a.remove(); } },
+      { texto: 'Entendido', clase: 'btn-ghost-sm', fn: cicloCerrarModal },
+    ],
+  });
+}
+async function importarPdfEscaneado(file, destino) {
+  showToast('Este PDF es una imagen (escaneo o foto). Lo leo con el lector de texto: tarda un poco…');
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+  const lineas = [];
+  const paginas = Math.min(pdf.numPages, 6);
+  for (let p = 1; p <= paginas; p++) {
+    const page = await pdf.getPage(p), vp = page.getViewport({ scale: 2.2 });
+    const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    lineas.push(...await leerImagenLineas(new File([blob], 'pagina-' + p + '.png', { type: 'image/png' }), pc => showToast(`Leyendo la página ${p} de ${paginas}… ${pc} %`)));
+  }
+  const { rows, fullText } = parseLineasImagen(lineas);
+  if (!rows.length) { explicarPdfSinRenglones(true); return; }
+  if (destino === 'presu') {
+    rows.forEach(addPresuRow);
+    const meta = extractDocMeta(fullText);
+    if (meta.cliente) presuSetMetaIfEmpty('presuClient', meta.cliente.replace(/\s{2,}.*/, '').replace(/^[^\p{L}]+/u, '').replace(/[^\p{L}\p{N}]+$/u, ''));
+    if (meta.proyecto) presuSetMetaIfEmpty('presuProject', meta.proyecto);
+  } else rows.forEach(addProductRow);
+  window.__importTotales = totalesDelDocumento(fullText);
+  revisarImportado(destino);
+}
+(function enlazarPdfSinRenglones() {
+  [['presuImportPdf', 'presu'], ['handlePdfImport', 'cot']].forEach(([nombre, destino]) => {
+    const prev = window[nombre];
+    if (typeof prev !== 'function') return;
+    const cuenta = () => destino === 'presu' ? document.querySelectorAll('#presupuestoRows .presu-row').length : document.querySelectorAll('#productRows > .product-row').length;
+    window[nombre] = async function (file) {
+      window.__pdfSinTexto = false;
+      const antes = cuenta();
+      const r = await prev.apply(this, arguments);
+      if (cuenta() > antes) return r;
+      try { if (window.__pdfSinTexto) await importarPdfEscaneado(file, destino); else explicarPdfSinRenglones(false); }
+      catch (e) { console.error(e); explicarPdfSinRenglones(true); }
+      return r;
+    };
+  });
+})();
+
+// ---------- Excel sin renglones: decir por qué y qué revisar ----------
+function explicarExcelSinRenglones() {
+  cicloModal({
+    titulo: 'No encontré renglones llenos en este Excel',
+    html: `<p class="ciclo-p">El archivo se abrió, pero no hay renglones con concepto y precio. Revisa esto:</p>
+      <ol class="ciclo-pasos">
+        <li>Que los renglones estén en la hoja principal (en el formato de Spazio Luce es <b>Presupuesto</b>) y <b>no en «Ejemplo»</b>.</li>
+        <li>Que la fila de títulos diga <b>CONCEPTO</b>, <b>CANT.</b> y <b>P. UNITARIO</b> (o «Precio»/«Importe») y que debajo haya al menos un concepto con precio.</li>
+        <li>Si es el formato en blanco que descargaste, primero llénalo: la app no inventa renglones.</li>
+        <li>Si tu Excel tiene otro orden y no sale, <b>mándame ese archivo</b> y ajusto el lector.</li>
+      </ol>`,
+    botones: [
+      { texto: 'Descargar el formato de Excel', fn: () => { const a = document.createElement('a'); a.href = 'assets/Formato-Spazio-Luce.xlsx'; a.download = 'Formato-Spazio-Luce.xlsx'; document.body.appendChild(a); a.click(); a.remove(); } },
+      { texto: 'Entendido', clase: 'btn-ghost-sm', fn: cicloCerrarModal },
+    ],
+  });
+}
+(function enlazarExcelSinRenglones() {
+  [['presuImportExcel', 'presu'], ['handleExcelImport', 'cot']].forEach(([nombre, destino]) => {
+    const prev = window[nombre];
+    if (typeof prev !== 'function') return;
+    const cuenta = () => destino === 'presu' ? document.querySelectorAll('#presupuestoRows .presu-row').length : document.querySelectorAll('#productRows > .product-row').length;
+    window[nombre] = async function () {
+      const antes = cuenta();
+      const r = await prev.apply(this, arguments);
+      if (cuenta() <= antes) explicarExcelSinRenglones();
+      return r;
+    };
+  });
+})();
