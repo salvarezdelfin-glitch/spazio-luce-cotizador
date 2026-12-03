@@ -19,7 +19,7 @@ contactos, contabilidad, reportes y CRM. **JavaScript puro (sin build) + Supabas
 
 ## Estructura
 - `index.html` — la app (login, menú, todas las pantallas y ventanas emergentes). Los scripts se cargan al final, en este orden:
-  `catalog.js`, `importers.js`, `app.js`, `directorio.js`, `prospectos.js`, `margen.js`, `condiciones.js`, `facil.js`, `guardar-en-carpeta.js`.
+  `catalog.js`, `importers.js`, `app.js`, `directorio.js`, `prospectos.js`, `margen.js`, `condiciones.js`, `facil.js`, `guardar-en-carpeta.js`, `ciclo.js`, `obras.js`, `plantillas.js`.
 - `js/app.js` — núcleo: acceso a Supabase (`sbSelectRaw/sbInsert/sbUpdate/sbDelete`, con listas permitidas: `SB_TABLES`, `sbId`, `sbOrder`),
   Dashboard/Inicio, Cotizador (catálogo, filas por pieza / por caja-m² / por m² de persiana), Presupuestos, recibo (hoja de la cotización),
   Contabilidad, Reportes, seguimiento, login.
@@ -33,6 +33,11 @@ contactos, contabilidad, reportes y CRM. **JavaScript puro (sin build) + Supabas
 - `js/margen.js` — “Ajuste de precios” de Presupuestos (÷ 0.70 o × 1.30 sobre precios originales de proveedor). **Es solo interno**: no se
   imprime ni se guarda ningún rastro en la cotización.
 - `js/facil.js` — letra grande, barra fija con total, ayuda, avisos, hoja blanca/negra, aviso de versión nueva.
+- `js/ciclo.js` — ciclo de cada cotización (por mandar → esperando respuesta → ganada/perdida): vista **Mis cotizaciones**, panel **Qué hacer hoy** del Inicio,
+  seguimiento con registro, "Se ganó / Se perdió", estado en la pantalla "Cotización lista" (se engancha envolviendo `alMostrarRecibo` y `enviarCotizacionPorWhatsApp`, por eso
+  se carga después de `guardar-en-carpeta.js`), **Revisar datos**, y los avisos al guardar (`folioLibre`, `confirmarDatosCotizacion`). También trae la ventana emergente `cicloModal`.
+- `js/obras.js` — Obras (cobros, gastos, ganancia real), botones **Cobré / Gasté** y resumen de dinero del Inicio; `ingresosCobrados()` es la fuente única de ingresos.
+- `js/plantillas.js` — guardar un presupuesto como plantilla y reutilizarlo.
 - `css/styles.css` — todos los estilos (tema oscuro con dorado). `sw.js` — PWA (red primero, caché como respaldo).
 - `crm/index.html` — CRM de leads (archivo único, sincronizado con las cotizaciones). `assets/Formato-Spazio-Luce.xlsx` — formato de Excel
   descargable (se regenera con `tools/make-plantilla.js`).
@@ -40,6 +45,8 @@ contactos, contabilidad, reportes y CRM. **JavaScript puro (sin build) + Supabas
 ## Reglas del negocio que el código respeta
 - Los precios del catálogo ya incluyen IVA (16 %); la cotización impresa nunca desglosa IVA aparte.
 - Fórmula de precios de Tekno-Step: costo (LAB) ÷ 0.70 × 1.16. Persianas EHG: lista × 1.40 (sin × 1.16). Instalación de persiana EHG: botón de $350.
+- Una cotización **ganada** se vuelve una **obra**; los cobros y gastos se anotan en la obra. Los ingresos salen SOLO de `ingresosCobrados()` (no leer `cotizaciones.pagado` directo para sumar dinero).
+- Los folios nuevos son consecutivos (SL-0008…); los de 6 dígitos son históricos al azar.
 - La **ganancia** se calcula como el 30 % de lo cobrado sin IVA (`MARGEN_GANANCIA` en `js/app.js`); en Contabilidad el flujo (ingresos − egresos)
   no se presenta como ganancia.
 - La app debe seguir funcionando “como siempre”: las mejoras se agregan sin cambiar lo que ya hacían los botones de IVA / precio LAB ni el catálogo.

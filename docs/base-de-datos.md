@@ -14,7 +14,20 @@ Solo las tablas del cotizador. Todas tienen **RLS activado**; la política es: p
 | `crm_leads` | CRM de leads (formulario público + manual) | id, nombre, empresa, telefono, email, tipo, lineas, fuente, etapa, valor, proxima_accion, proxima_fecha, motivo_perdido, notas, creado, actualizado, cotizaciones, historial, responsable |
 | `producto_fotos` | foto por producto del catálogo | id, producto_nombre, foto_url, updated_at, updated_por |
 | `reviews` | opiniones del sitio público | id, created_at, nombre, ubicacion, proyecto, tipo, rating, comentario, aprobado, destacada, telefono |
+| `obras` | trabajos ganados (se crean al ganar una cotización) | id, created_at, cotizacion_id, folio, cliente, telefono, direccion, descripcion, estatus (Por iniciar / En proceso / Pausada / Terminada / Entregada / Cancelada), total, iva_incluido, anticipo_pct, fecha_inicio, fecha_fin, fecha_entrega, equipo (jsonb, sin usar todavía), bitacora (jsonb, sin usar todavía), notas, generado_por |
+| `obra_pagos` | cobros de cada obra (anticipo, avances, finiquito) | id, created_at, obra_id, fecha, monto, concepto, metodo, generado_por |
+| `plantillas` | presupuestos guardados para reutilizar | id, created_at, nombre, tipo, items (jsonb), condiciones, nota, generado_por |
 | `app_users` | correos autorizados (solo lectura de la propia fila desde la app) | email, created_at |
+
+## Ciclo de cierre, obras y dinero (3 dic 2026)
+- `cotizaciones` ganó columnas: `enviada_at`, `canal_envio` (cuándo y cómo se mandó), `seguimientos` (jsonb: lista de {f, t, n} = fecha, canal, nota),
+  `proximo_contacto` (fecha), `motivo_perdido`, `fecha_cierre`, `obra_omitida` (fue solo venta de material: no pedir obra). Índice único sobre `folio`.
+- Etapa de una cotización (se calcula en `js/ciclo.js`, no se guarda): ganada = estatus Aprobada o pagada; perdida = Rechazada; "por mandar" = sin `enviada_at` y hecha desde el
+  3 dic 2026 (las anteriores se dan por mandadas); el resto = esperando respuesta. Toca seguimiento a los 3, 7 y 14 días del último contacto, o en `proximo_contacto`.
+- **Ingresos**: una sola fuente, `ingresosCobrados()` en `js/obras.js` = cobros de `obra_pagos` + cotizaciones pagadas que NO tienen obra. Inicio, Contabilidad, Reportes y el
+  correo semanal (Edge Function `weekly-report` v5) usan esa misma regla; así un cobro nunca se cuenta dos veces. Cuando una obra se cobra completa, su cotización queda `pagado`.
+- `gastos.obra_id` enlaza un gasto con su obra. Ganancia real de la obra = venta sin IVA − gastos sin IVA (se compara con la meta del 30 %).
+- Folios: `nextFolioNumber` solo cuenta folios consecutivos (hasta 5 dígitos); los de 6 dígitos (SL-647231…) eran al azar y se dejan como están. Antes de guardar, `folioLibre` evita choques.
 
 ## Seguridad
 - Candado `solo_correos_autorizados` sobre `auth.users`: nadie fuera de `app_users` puede crear cuenta.

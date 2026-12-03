@@ -78,12 +78,15 @@
     <div class="nav-section-title">Menú</div>
     <nav>
       <button class="nav-item active" data-view="dashboard" onclick="showView('dashboard')">🏠 Inicio</button>
+      <button class="nav-item" data-view="ciclo" onclick="showView('ciclo')" title="Todas tus cotizaciones: a quién se la mandaste, a quién darle seguimiento">📂 Mis cotizaciones</button>
+      <button class="nav-item" data-view="obras" onclick="showView('obras')" title="Los trabajos ganados: lo que cobras y lo que gastas">🏗️ Obras</button>
       <button class="nav-item" data-view="clientes" onclick="showView('clientes')">👤 Clientes</button>
       <button class="nav-item" data-view="directorio" onclick="showView('directorio')">📒 Directorio</button>
       <button class="nav-item" data-view="cotizador" onclick="showView('cotizador')" title="Hacer una cotización eligiendo productos del catálogo">🧾 Cotizar con catálogo</button>
       <button class="nav-item" data-view="presupuestos" onclick="showView('presupuestos')" title="Hacer un presupuesto escribiendo los conceptos y precios, o subiendo un Excel/PDF">📋 Presupuesto a mano</button>
       <button class="nav-item" data-view="contabilidad" onclick="showView('contabilidad')">💵 Contabilidad</button>
       <button class="nav-item" data-view="reportes" onclick="showView('reportes')">📈 Reportes</button>
+      <button class="nav-item" data-view="revision" onclick="showView('revision')" title="Lo que falta o se ve raro en los datos">🧹 Revisar datos</button>
       <a class="nav-item" href="crm/" style="text-decoration:none;">🗂️ CRM</a>
     </nav>
     <div class="sidebar-footer">
@@ -118,8 +121,15 @@
         <button class="inicio-btn inicio-principal" onclick="showView('cotizador')"><span class="ico">🧾</span><b>Hacer una cotización</b><small>Eliges productos del catálogo</small></button>
         <button class="inicio-btn" onclick="showView('presupuestos')"><span class="ico">📋</span><b>Hacer un presupuesto</b><small>Escribes los precios o subes un Excel o PDF</small></button>
         <button class="inicio-btn" onclick="showView('directorio')"><span class="ico">📒</span><b>Buscar un teléfono o dirección</b><small>Clientes, albañiles, proveedores</small></button>
-        <button class="inicio-btn" onclick="document.getElementById('dashQuotesList').scrollIntoView({behavior:'smooth',block:'start'})"><span class="ico">📂</span><b>Ver cotizaciones anteriores</b><small>Para verlas, corregirlas o mandarlas otra vez</small></button>
+        <button class="inicio-btn" onclick="showView('ciclo')"><span class="ico">📂</span><b>Mis cotizaciones</b><small>Buscar una, mandarla otra vez o darle seguimiento</small></button>
       </div>
+      <div class="panel dinero-panel" id="dashDinero"></div>
+      <div class="panel hidden" id="dashSeguimiento" style="margin-bottom:18px;">
+        <h3>Dar seguimiento <span id="dashSeguimientoCount"></span></h3>
+        <div class="sub" style="margin:-6px 0 12px;font-size:12px;color:var(--text-secondary);">Cotizaciones enviadas hace 3 días o más que todavía no tienen respuesta.</div>
+        <div id="dashSeguimientoList"></div>
+      </div>
+      <div class="cards-grid" id="statsGrid"></div>
       <div class="diferencia-box">
         <div class="diferencia-titulo">¿Cotización o presupuesto? ¿Cuál uso?</div>
         <div class="diferencia-cols">
@@ -133,12 +143,6 @@
           </div>
         </div>
         <div class="diferencia-regla">Para decidir: si lo que vendes está en el catálogo, haz una <b>cotización</b>. Si es un trabajo, o algo que no está en el catálogo, haz un <b>presupuesto</b>. Las dos salen en el mismo formato Spazio Luce y se mandan igual.</div>
-      </div>
-      <div class="cards-grid" id="statsGrid"></div>
-      <div class="panel hidden" id="dashSeguimiento" style="margin-bottom:18px;">
-        <h3>Dar seguimiento <span id="dashSeguimientoCount"></span></h3>
-        <div class="sub" style="margin:-6px 0 12px;font-size:12px;color:var(--text-secondary);">Cotizaciones enviadas hace 3 días o más que todavía no tienen respuesta.</div>
-        <div id="dashSeguimientoList"></div>
       </div>
       <div class="panels-grid">
         <div class="panel">
@@ -465,6 +469,7 @@
     <div id="view-presupuestos" class="hidden">
       <div class="topbar">
         <div><h2>Presupuesto a mano</h2><div class="sub">Para trabajos y obra: escribes tú los conceptos y precios, o subes uno ya armado (Excel, PDF, Word o foto) · no usa el catálogo</div></div>
+        <button class="btn-ghost-sm" onclick="abrirPlantillas()">📑 Usar una plantilla</button>
         <button class="btn-ghost-sm" onclick="abrirAyuda('ayuda-presupuesto')">❓ ¿Cómo hago esto?</button>
       </div>
 
@@ -596,6 +601,9 @@
             <div class="field"><label>Proveedor</label><div class="input-wrap"><input id="gastoProveedor" placeholder="Opcional" /></div></div>
           </div>
           <div class="form-row" style="margin-bottom:10px;">
+            <div class="field"><label>¿De qué obra es? (opcional)</label><div class="input-wrap"><select id="gastoObra"></select></div></div>
+          </div>
+          <div class="form-row" style="margin-bottom:10px;">
             <div class="field"><label>Monto</label><div class="input-wrap"><input type="number" min="0" step="0.01" id="gastoMonto" placeholder="0.00" /></div></div>
             <div class="field"><label>Método de pago</label><div class="input-wrap"><input id="gastoMetodo" placeholder="Efectivo / Transferencia / CLIP…" /></div></div>
           </div>
@@ -660,6 +668,11 @@
       </div>
     </div>
 
+    <div id="view-ciclo" class="hidden"></div>
+    <div id="view-obras" class="hidden"></div>
+    <div id="view-obra" class="hidden"></div>
+    <div id="view-revision" class="hidden"></div>
+
     <div id="view-recibo" class="hidden">
       <div class="topbar no-print">
         <div><h2>✅ Cotización lista</h2><div class="sub">Ya quedó guardada en el sistema. Ahora mándala por WhatsApp o guárdala como PDF.</div></div>
@@ -709,6 +722,9 @@
 <script src="js/condiciones.js"></script>
 <script src="js/facil.js"></script>
 <script src="js/guardar-en-carpeta.js" data-app="spazio-luce" data-cliente="client" data-carpeta-sugerida="Documentos\Spazio Luce\02 Clientes y Cotizaciones"></script>
+<script src="js/ciclo.js"></script>
+<script src="js/obras.js"></script>
+<script src="js/plantillas.js"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

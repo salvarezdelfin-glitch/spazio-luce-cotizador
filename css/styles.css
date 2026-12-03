@@ -518,3 +518,57 @@
   .guia-nota { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; font-size: 15px; margin-bottom: 14px; }
   .guia-botones { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .guia-grande { font-size: 17px !important; padding: 14px 22px !important; border-radius: 12px; }
+
+  /* ===== Ciclo de cotizaciones, obras y dinero ===== */
+  .ciclo-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.62); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .ciclo-card { max-width: 480px; width: 100%; max-height: 88vh; overflow-y: auto; }
+  .ciclo-cuerpo { margin-top: 6px; }
+  .ciclo-botones { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+  .ciclo-p { font-size: 14px; line-height: 1.5; color: var(--text-secondary); margin: 0 0 14px; }
+  .ciclo-rapidos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ciclo-aviso { background: var(--accent-soft); border: 1px solid rgba(240,217,77,.35); border-radius: 12px; padding: 12px 16px; font-size: 14px; line-height: 1.5; margin-bottom: 16px; }
+  .ciclo-buscar { margin-bottom: 12px; }
+  .ciclo-buscar input { font-size: 16px; }
+  .ciclo-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .ciclo-chip { background: var(--panel); border: 1px solid var(--border); color: var(--text-secondary); border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .ciclo-chip b { color: var(--text); margin-left: 4px; }
+  .ciclo-chip.activo { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .ciclo-chip.activo b { color: var(--accent); }
+  .ciclo-fila { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .ciclo-fila.ciclo-pormandar { border-left-color: var(--gold); }
+  .ciclo-fila.ciclo-espera { border-left-color: var(--blue); }
+  .ciclo-fila.ciclo-ganada { border-left-color: var(--green); }
+  .ciclo-fila.ciclo-perdida { border-left-color: var(--red); opacity: .85; }
+  .ciclo-fila.ciclo-toca { background: var(--panel-alt); border-color: var(--accent); border-left-color: var(--accent); }
+  .ciclo-fila-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .ciclo-estado { font-size: 13px; color: var(--text-secondary); margin: 8px 0 10px; line-height: 1.5; }
+  .ciclo-fila-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+  .obra-fila { cursor: pointer; }
+  .obra-fila:hover { border-color: var(--accent); }
+  .hoy-grupo { margin-bottom: 14px; }
+  .hoy-grupo-titulo { font-weight: 700; font-size: 14px; margin: 4px 0 2px; }
+  .hoy-grupo-titulo span { color: var(--text-secondary); font-weight: 600; }
+  .recibo-ciclo { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
+  .recibo-ciclo-estado { font-size: 14px; line-height: 1.5; margin-bottom: 10px; }
+  .recibo-ciclo-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+  .revision-resumen { font-size: 15px; margin-bottom: 8px; }
+  .revision-txt { font-size: 14px; line-height: 1.5; flex: 1 1 300px; }
+  .obra-barra { background: var(--panel-alt); border-radius: 999px; height: 8px; overflow: hidden; margin: 8px 0 4px; }
+  .obra-barra > div { background: var(--green); height: 100%; border-radius: 999px; }
+  .obra-acciones { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .obra-botones { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .obra-grid { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 900px) { .obra-grid { grid-template-columns: 1fr; } }
+  .obra-gan-ok .value { color: var(--green); }
+  .obra-gan-medio .value { color: var(--gold); }
+  .obra-gan-mal .value { color: var(--red); }
+  .stat-sub { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+  .pill-pausada, .estatus-select.pill-pausada { color: var(--text-secondary); background: rgba(156,156,142,.16); }
+  .dinero-panel { padding: 16px 18px; }
+  .dinero-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .dinero-dato span { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+  .dinero-dato b { font-size: 22px; }
+  .dinero-verde { color: var(--green); } .dinero-rojo { color: var(--red); } .dinero-oro { color: var(--gold); }
+  .dinero-botones { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .dinero-btn { width: auto; font-size: 16px; padding: 14px 26px; }
+  .dinero-btn-gasto { background: transparent; color: var(--text); border: 2px solid var(--accent); }

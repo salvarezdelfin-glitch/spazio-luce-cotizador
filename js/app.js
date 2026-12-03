@@ -24,7 +24,7 @@ let currentAccessToken = null;
 // inyección SQL. Lo que sí se arma con texto es la URL (tabla, id, orden): un id
 // como "1&id=gt.0" colaría un filtro extra y podría tocar más filas de las
 // previstas. Aquí se valida contra listas y patrones estrictos antes de pedir nada.
-const SB_TABLES = new Set(['clientes', 'cotizaciones', 'gastos', 'crm_leads', 'producto_fotos', 'directorio', 'prospectos', 'ajustes']);
+const SB_TABLES = new Set(['clientes', 'cotizaciones', 'gastos', 'crm_leads', 'producto_fotos', 'directorio', 'prospectos', 'ajustes', 'obras', 'obra_pagos', 'plantillas']);
 function sbTable(name) {
   if (!SB_TABLES.has(name)) throw new Error('Tabla no permitida: ' + name);
   return name;
@@ -265,7 +265,7 @@ function showToast(msg) {
 
 // Versión que se ve abajo a la izquierda (para comprobar que la app ya se actualizó).
 // Se cambia en cada publicación.
-const APP_VERSION = '25 nov 2026 · Guardar y mandar el PDF explicado paso a paso';
+const APP_VERSION = '3 dic 2026 · Mis cotizaciones, seguimiento, obras y dinero';
 
 function showApp() {
   document.getElementById('loginScreen').classList.add('hidden');
@@ -392,17 +392,21 @@ async function confirmNewPassword() {
 }
 
 function showView(view) {
-  ['dashboard','clientes','directorio','cotizador','presupuestos','contabilidad','reportes','recibo'].forEach(v => {
+  ['dashboard','clientes','directorio','cotizador','presupuestos','contabilidad','reportes','recibo','ciclo','obras','obra','revision'].forEach(v => {
     document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
   });
   document.querySelectorAll('.nav-item').forEach(el => {
-    el.classList.toggle('active', el.dataset.view === view);
+    el.classList.toggle('active', el.dataset.view === (view === 'obra' ? 'obras' : view));
   });
   if (view === 'cotizador') prepareNewQuote();
   if (view === 'presupuestos') preparePresupuestos();
   if (view === 'contabilidad') prepareContabilidad();
   if (view === 'reportes') refreshReportes();
   if (view === 'directorio') prepareDirectorio();
+  if (view === 'ciclo') prepareCiclo();
+  if (view === 'obras') prepareObras();
+  if (view === 'revision') prepareRevision();
+  window.scrollTo(0, 0);
 }
 
 let activeCatalogTab = Object.keys(CATALOG)[0];
@@ -1126,7 +1130,8 @@ function recalcTotals() {
 function nextFolioNumber(cotizaciones) {
   let max = 0;
   (cotizaciones || []).forEach(c => {
-    const m = /^SL-(\d+)$/.exec(c.folio || '');
+    // Solo cuentan los folios consecutivos (hasta 5 dígitos); los de 6 dígitos eran al azar y no deben saltar la cuenta.
+    const m = /^SL-(\d{1,5})$/.exec(c.folio || '');
     if (m) max = Math.max(max, parseInt(m[1], 10));
   });
   return 'SL-' + String(max + 1).padStart(4, '0');
@@ -1212,8 +1217,9 @@ async function generateQuoteImpl() {
 
   if (rows.length === 0) { showToast('Agrega al menos un producto: búscalo arriba y pulsa "+ Agregar", y escribe la cantidad o las medidas'); return; }
   const totals = recalcTotals();
-  const folio = document.getElementById('quoteFolio').value;
+  let folio = document.getElementById('quoteFolio').value;
   if (!folio) { showToast('Falta el folio — revisa tu conexión y vuelve a abrir el Cotizador'); return; }
+  folio = await folioLibre(folio, editingQuoteId);
 
   const quote = {
     folio,
@@ -1229,6 +1235,7 @@ async function generateQuoteImpl() {
     iva_incluido: ivaOn,
     condiciones: leerCondiciones('quoteCondiciones'),
   };
+  if (!confirmarDatosCotizacion(quote)) return;
 
   if (editingQuoteId) {
     // Al editar NO se toca estatus/pagado/generado_por — si ya estaba Aprobada
@@ -1907,7 +1914,7 @@ async function generatePresupuestoImpl() {
 
   const totals = recalcPresuTotals();
   let folio = document.getElementById('presuFolio').value.trim();
-  if (!folio) folio = 'SL-' + Date.now().toString().slice(-6);
+  folio = await folioLibre(folio, editingQuoteId);
 
   const contact = document.getElementById('presuContact').value.trim();
   const isEmail = contact.includes('@');
@@ -1926,6 +1933,7 @@ async function generatePresupuestoImpl() {
     iva_incluido: document.getElementById('presuIvaToggle').checked,
     condiciones: leerCondiciones('presuCondiciones'),
   };
+  if (!confirmarDatosCotizacion(quote)) return;
 
   if (editingQuoteId) {
     // Igual que en el Cotizador: editar no debe tocar estatus/pagado/quién lo
@@ -2112,7 +2120,15 @@ function estatusSelectHtml(q) {
 
 async function updateQuoteEstatus(id, estatus) {
   const ok = await sbUpdate('cotizaciones', id, { estatus });
-  if (ok) { showToast('Estatus actualizado a "' + estatus + '"'); await refreshAll(); }
+  if (ok) {
+    showToast('Estatus actualizado a "' + estatus + '"');
+    await refreshAll();
+    // Una cotización ganada necesita su obra para llevar cobros y gastos.
+    if (estatus === 'Aprobada' && typeof ofrecerCrearObra === 'function') {
+      const q = (window.__cotizaciones || []).find(c => c.id === id);
+      if (q && !obraDeCotizacion(id) && !q.obra_omitida) ofrecerCrearObra(id);
+    }
+  }
   else { showToast('No se pudo actualizar el estatus, revisa tu conexión'); }
 }
 
@@ -2134,6 +2150,7 @@ async function refreshAll() {
   }
   if (cotizacionesRaw) window.__cotizaciones = cotizacionesRaw;
   if (clientesRaw) window.__clientesCache = clientesRaw;
+  if (typeof cargarObras === 'function') await cargarObras();
   const cotizaciones = window.__cotizaciones || [];
   const clientes = window.__clientesCache || [];
 
@@ -2150,9 +2167,9 @@ async function refreshAll() {
 
   // "Ventas aprobadas" y "cobrado" son cosas distintas: aquí se muestran las dos juntas
   // (el cobrado usa el mismo cálculo que Contabilidad, por fecha de pago).
-  const cobradoMes = cotizaciones
-    .filter(c => c.pagado && enMes(c.fecha_pago, now.getFullYear(), now.getMonth() + 1))
-    .reduce((s, c) => s + (Number(c.monto_pagado != null ? c.monto_pagado : c.total) || 0), 0);
+  const cobradoMes = ingresosCobrados()
+    .filter(x => enMes(x.fecha, now.getFullYear(), now.getMonth() + 1))
+    .reduce((s, x) => s + x.monto, 0);
   const stats = [
     { label: 'Ventas aprobadas del mes', value: '$' + ingresosMes.toLocaleString('es-MX', {minimumFractionDigits:2}),
       sub: 'Cobrado este mes: ' + fmtMoney(cobradoMes) + ' · detalle en Contabilidad' },
@@ -2168,7 +2185,8 @@ async function refreshAll() {
     </div>
   `).join('');
 
-  renderSeguimiento(cotizaciones);
+  if (typeof renderHoy === 'function') renderHoy(cotizaciones); else renderSeguimiento(cotizaciones);
+  if (typeof renderDinero === 'function') renderDinero();
 
   document.getElementById('dashQuotesList').innerHTML = cotizaciones.length ? cotizaciones.map(q => `
     <div class="quote-row">
@@ -2178,7 +2196,7 @@ async function refreshAll() {
       </div>
       <div class="quote-row-actions">
         ${estatusSelectHtml(q)}
-        ${pagoBadgeHtml(q)}
+        ${pagoObraHtml(q)}
         <button class="btn-ghost-sm" title="Ver / volver a descargar" onclick="reprintQuote(${q.id})">Ver</button>
         <button class="btn-ghost-sm" title="Modificar" onclick="editQuote(${q.id})">✏️ Editar</button>
         <button class="remove-row-btn" title="Eliminar cotización" onclick="deleteQuote(${q.id})">✕</button>
@@ -2367,6 +2385,8 @@ function prepareContabilidad() {
   document.getElementById('gastoMonto').value = '';
   document.getElementById('gastoMetodo').value = '';
   document.getElementById('gastoIvaToggle').checked = true;
+  document.getElementById('gastoObra').innerHTML = '<option value="">Ninguna (gasto de la empresa)</option>' +
+    (window.__obras || []).filter(o => o.estatus !== 'Cancelada').map(o => `<option value="${o.id}">${escapeHtml(o.cliente)}${o.folio ? ' · ' + escapeHtml(o.folio) : ''}</option>`).join('');
   refreshContabilidad();
 }
 
@@ -2380,12 +2400,13 @@ async function refreshContabilidad() {
   const gastos = await sbSelect('gastos', 'fecha.desc');
   window.__gastos = gastos;
 
-  const pagadas = cotizaciones.filter(c => c.pagado && enMes(c.fecha_pago, y, m));
-  const gastosMes = gastos.filter(g => enMes(g.fecha, y, m));
+  await cargarObras();
+  const pagadas = ingresosCobrados().filter(x => enMes(x.fecha, y, m)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  const gastosMes = (window.__gastos || gastos).filter(g => enMes(g.fecha, y, m));
 
   let ingresos = 0, ivaIngresos = 0;
   pagadas.forEach(c => {
-    const monto = Number(c.monto_pagado != null ? c.monto_pagado : c.total) || 0;
+    const monto = c.monto;
     ingresos += monto;
     if (c.iva_incluido) ivaIngresos += monto - round2(monto / 1.16);
   });
@@ -2427,20 +2448,20 @@ async function refreshContabilidad() {
   document.getElementById('contaIngresosList').innerHTML = pagadas.length ? pagadas.map(c => `
     <div class="quote-row">
       <div>
-        <div class="quote-client">${escapeHtml(c.client)}</div>
-        <div class="quote-meta">${escapeHtml(c.folio)} · ${fmtFechaCorta(c.fecha_pago)} · ${escapeHtml(c.metodo_pago || '—')}</div>
+        <div class="quote-client">${escapeHtml(c.cliente)}</div>
+        <div class="quote-meta">${escapeHtml(c.folio || '')} · ${escapeHtml(c.concepto || 'Pago')} · ${fmtFechaCorta(c.fecha)} · ${escapeHtml(c.metodo || '—')}</div>
       </div>
       <div class="quote-row-actions">
-        <strong>${fmtMoney(c.monto_pagado != null ? c.monto_pagado : c.total)}</strong>
+        <strong>${fmtMoney(c.monto)}</strong>
       </div>
     </div>
-  `).join('') : '<div class="empty-state">Sin cotizaciones pagadas este mes.</div>';
+  `).join('') : '<div class="empty-state">Todavía no hay cobros este mes.</div>';
 
   document.getElementById('gastosList').innerHTML = gastosMes.length ? gastosMes.map(g => `
     <div class="quote-row">
       <div>
         <div class="quote-client">${escapeHtml(g.concepto)}</div>
-        <div class="quote-meta">${fmtFechaCorta(g.fecha)} · ${escapeHtml(g.categoria || '—')}${g.proveedor ? ' · ' + g.proveedor : ''}</div>
+        <div class="quote-meta">${fmtFechaCorta(g.fecha)} · ${escapeHtml(g.categoria || '—')}${g.proveedor ? ' · ' + escapeHtml(g.proveedor) : ''}${g.obra_id && obraPorId(g.obra_id) ? ' · 🏗️ ' + escapeHtml(obraPorId(g.obra_id).cliente) : ''}</div>
       </div>
       <div class="quote-row-actions">
         <strong>${fmtMoney(g.monto)}</strong>
@@ -2468,6 +2489,7 @@ async function addGastoImpl() {
     monto,
     iva_incluido: document.getElementById('gastoIvaToggle').checked,
     metodo_pago: document.getElementById('gastoMetodo').value.trim() || null,
+    obra_id: Number(document.getElementById('gastoObra').value) || null,
     generado_por: currentUser.email,
   };
   const inserted = await sbInsert('gastos', gasto);
@@ -2479,6 +2501,7 @@ async function addGastoImpl() {
   document.getElementById('gastoMonto').value = '';
   document.getElementById('gastoMetodo').value = '';
   document.getElementById('gastoFecha').value = todayForDateInput();
+  document.getElementById('gastoObra').value = '';
   await refreshContabilidad();
 }
 
@@ -2495,17 +2518,14 @@ function exportContabilidadCsv() {
   const [y, m] = mesVal.split('-').map(Number);
   const cotizaciones = window.__cotizaciones || [];
   const gastos = window.__gastos || [];
-  const pagadas = cotizaciones.filter(c => c.pagado && enMes(c.fecha_pago, y, m));
+  const pagadas = ingresosCobrados().filter(x => enMes(x.fecha, y, m));
   const gastosMes = gastos.filter(g => enMes(g.fecha, y, m));
 
   const csvEscape = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const rows = [['Tipo', 'Fecha', 'Concepto/Cliente', 'Categoría/Método', 'Monto']];
-  pagadas.forEach(c => rows.push(['Ingreso', c.fecha_pago, c.client + ' (' + c.folio + ')', c.metodo_pago || '', Number(c.monto_pagado != null ? c.monto_pagado : c.total).toFixed(2)]));
+  pagadas.forEach(c => rows.push(['Ingreso', c.fecha, c.cliente + (c.folio ? ' (' + c.folio + ')' : '') + ' · ' + (c.concepto || ''), c.metodo || '', Number(c.monto).toFixed(2)]));
   gastosMes.forEach(g => rows.push(['Egreso', g.fecha, g.concepto, g.categoria || '', Number(g.monto).toFixed(2)]));
-  const sinIvaMes = pagadas.reduce((s, c) => {
-    const monto = Number(c.monto_pagado != null ? c.monto_pagado : c.total) || 0;
-    return s + (c.iva_incluido ? monto / 1.16 : monto);
-  }, 0);
+  const sinIvaMes = pagadas.reduce((s, c) => s + (c.iva_incluido ? c.monto / 1.16 : c.monto), 0);
   const g = gananciaEstimada(sinIvaMes);
   rows.push(['Ganancia 30%', '', 'Sobre ventas cobradas sin IVA', '', g.toFixed(2)]);
 
@@ -2541,10 +2561,9 @@ async function refreshReportes() {
   // --- Ingresos por mes (cobrado) ---
   const ingresosPorMes = mesesRango.map(({ y, m, label }) => {
     let total = 0, sinIva = 0;
-    cotizaciones.filter(c => c.pagado && enMes(c.fecha_pago, y, m)).forEach(c => {
-      const monto = Number(c.monto_pagado != null ? c.monto_pagado : c.total || 0);
-      total += monto;
-      sinIva += c.iva_incluido ? monto / 1.16 : monto;
+    ingresosCobrados().filter(x => enMes(x.fecha, y, m)).forEach(x => {
+      total += x.monto;
+      sinIva += x.iva_incluido ? x.monto / 1.16 : x.monto;
     });
     return { label, total: round2(total), gan: gananciaEstimada(sinIva) };
   });
