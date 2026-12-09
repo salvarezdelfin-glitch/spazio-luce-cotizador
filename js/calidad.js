@@ -61,6 +61,8 @@ function revisarImportado(tipo) {
     cruce = coincide ? { ok: true, texto: 'La suma coincide con el total del documento.' }
       : { ok: false, texto: `El documento dice ${fmtMoney(dichos[dichos.length - 1])} y lo leído suma ${fmtMoney(total)} (diferencia de ${fmtMoney(Math.abs(dichos[dichos.length - 1] - total))}). Puede faltar un renglón o haber uno repetido.` };
   }
+  // «Subir archivo y generar la cotización»: se pide solo para quién es y se genera; los avisos van en la misma ventana.
+  if (window.__subirDirecto && tipo === 'presu') { window.__subirDirecto = false; modalListoParaGenerar(rows.length, total, prob, cruce); return; }
   if (!prob.length && (!cruce || cruce.ok)) { showToast(`Se leyeron ${rows.length} renglones por ${fmtMoney(total)}. ${cruce ? cruce.texto : 'Revísalos antes de generar.'}`); return; }
   cicloModal({
     titulo: 'Revisa lo que se leyó', sub: `${rows.length} renglones · suma ${fmtMoney(total)}`,
@@ -379,3 +381,29 @@ function explicarExcelSinRenglones() {
     window[nombre] = async function () { const r = await orig.apply(this, arguments); window.__excelLeidoOk = true; return r; };
   });
 })();
+
+// ---------- Subir archivo y generar la cotización en un paso ----------
+function modalListoParaGenerar(n, total, prob, cruce) {
+  const cliente = (document.getElementById('presuClient') || {}).value || '';
+  const contacto = (document.getElementById('presuContact') || {}).value || '';
+  const avisos = [];
+  if (cruce && !cruce.ok) avisos.push('Compara con el documento: ' + cruce.texto);
+  if (prob.length) avisos.push(prob.length + ' renglón(es) se ven raros (' + prob.slice(0, 3).map(p => p.nombre.slice(0, 28)).join(', ') + (prob.length > 3 ? '…' : '') + '). Puedes generar y corregirlos después con «Corregir cotización», o revisarlos antes.');
+  cicloModal({
+    titulo: 'Casi listo', sub: `${n} renglones leídos · total ${fmtMoney(total)}${cruce && cruce.ok ? ' · coincide con el documento' : ''}`,
+    html: `${avisos.map(a => `<div class="ciclo-aviso">${escapeHtml(a)}</div>`).join('')}
+      <div class="field"><label>¿Para quién es la cotización?</label><div class="input-wrap"><input id="mgCliente" value="${escapeHtml(cliente)}" placeholder="Nombre del cliente" maxlength="120" /></div></div>
+      <div class="field"><label>Teléfono o correo (para mandársela; puedes dejarlo vacío)</label><div class="input-wrap"><input id="mgContacto" value="${escapeHtml(contacto)}" placeholder="10 dígitos o correo" maxlength="120" /></div></div>`,
+    botones: [
+      { texto: 'Generar la cotización', fn: async () => {
+        const c = cicloVal('mgCliente');
+        if (!c) { showToast('Escribe el nombre del cliente'); return; }
+        document.getElementById('presuClient').value = c;
+        document.getElementById('presuContact').value = cicloVal('mgContacto');
+        cicloCerrarModal();
+        await generatePresupuesto();
+      } },
+      { texto: 'Revisar los renglones primero', clase: 'btn-ghost-sm', fn: cicloCerrarModal },
+    ],
+  });
+}

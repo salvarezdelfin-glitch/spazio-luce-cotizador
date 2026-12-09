@@ -644,3 +644,6 @@
 
   .ciclo-pasos { margin: 0 0 6px; padding-left: 20px; font-size: 14px; line-height: 1.55; color: var(--text); }
   .ciclo-pasos li { margin-bottom: 8px; }
+
+  .subir-botones { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .subir-botones .btn-primary { max-width: 360px; width: auto; padding: 14px 22px; }

@@ -477,7 +477,11 @@
 
       <div class="quote-form">
         <input type="file" id="presuFileInput" accept=".xlsx,.xls,.csv,.pdf,.docx,.png,.jpg,.jpeg,.webp" class="hidden" onchange="handlePresuFileImport(event)" />
-        <button class="btn-primary" style="max-width:340px;" onclick="document.getElementById('presuFileInput').click()">Subir presupuesto (Excel, PDF, Word o imagen)</button>
+        <div class="subir-botones">
+          <button class="btn-primary" id="presuSubirDirectoBtn" onclick="window.__subirDirecto = true; document.getElementById('presuFileInput').click()" title="Subes el archivo, escribes para quién es y la cotización sale lista">Subir archivo y generar la cotización</button>
+          <button class="btn-ghost-sm" onclick="window.__subirDirecto = false; document.getElementById('presuFileInput').click()" title="Los renglones se llenan abajo para que los corrijas antes de generar">Subir y revisar los renglones primero</button>
+        </div>
+        <div class="sub" style="margin:8px 0 0;font-size:12px;">Excel, PDF, Word o imagen. Con el primer botón, la cotización se hace en cuanto escribes el cliente; el segundo te deja corregir renglón por renglón antes.</div>
         <a class="formato-link-chico" href="assets/Formato-Spazio-Luce.xlsx" download>⬇️ Descargar el formato de Excel para llenarlo y subirlo</a>
         <p style="font-size:11px;color:var(--text-secondary);margin:8px 2px 0;">
           Detecta secciones (ej. Herrería, Plomería), folio, fecha y nota si vienen en el documento. También lee una foto o captura (PNG o JPG): se lee en tu navegador, sin subirla a ningún lado. La lectura de PDF, Word e imágenes no es perfecta — siempre revisa los renglones antes de generar.

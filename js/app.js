@@ -279,7 +279,7 @@ function showToast(msg) {
 
 // Versión que se ve abajo a la izquierda (para comprobar que la app ya se actualizó).
 // Se cambia en cada publicación.
-const APP_VERSION = '9 dic 2026 · Corrección: subir PDF o Excel ya no se queda sin hacer la cotización';
+const APP_VERSION = '9 dic 2026 · Subir archivo y generar la cotización en un paso, y corrección de errores al subir PDF o Excel';
 
 function showApp() {
   document.getElementById('loginScreen').classList.add('hidden');

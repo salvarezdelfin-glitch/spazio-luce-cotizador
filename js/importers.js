@@ -48,11 +48,15 @@ function extractDocMeta(fullText) {
   // también el cliente y el proyecto si el documento ya trae esos campos
   // etiquetados (formato típico de un presupuesto Spazio Luce: CLIENTE / OBRA /
   // DIRECCIÓN-PROYECTO / FECHA en la parte de arriba).
-  const clienteMatch = fullText.match(/CLIENTE:?\s+(.+)/i);
-  if (clienteMatch) meta.cliente = clienteMatch[1].trim().slice(0, 150);
+  // La etiqueta debe ir al inicio de su renglón y lo que sigue debe parecer un nombre: antes se tomaba cualquier frase que contuviera
+  // la palabra «cliente» (p. ej. «…para agendar una rectificación de medidas previa a la producción…» salía como nombre del cliente).
+  const parecerNombre = s => s.length >= 2 && s.length <= 60 && /^[A-ZÁÉÍÓÚÑ0-9]/.test(s) && s.split(/\s+/).length <= 7 &&
+    !/\b(para|que|con|incluye|medidas|producci[oó]n|cotizaci[oó]n|precio|importe|total|vigencia)\b/i.test(s);
+  const clienteMatch = fullText.match(/^\s*CLIENTE\s*:?\s+(\S.*)$/im);
+  if (clienteMatch && parecerNombre(clienteMatch[1].trim())) meta.cliente = clienteMatch[1].trim();
 
-  const proyectoMatch = fullText.match(/(?:DIRECCIÓN\s*\/\s*PROYECTO|PROYECTO|DIRECCION\s*\/\s*PROYECTO):?\s+(.+)/i);
-  if (proyectoMatch) meta.proyecto = proyectoMatch[1].trim().slice(0, 200);
+  const proyectoMatch = fullText.match(/^\s*(?:DIRECCIÓN\s*\/\s*PROYECTO|PROYECTO|DIRECCION\s*\/\s*PROYECTO)\s*:?\s+(\S.*)$/im);
+  if (proyectoMatch && proyectoMatch[1].trim().length <= 120) meta.proyecto = proyectoMatch[1].trim();
 
   return meta;
 }
