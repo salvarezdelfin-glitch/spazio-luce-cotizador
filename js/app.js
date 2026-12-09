@@ -257,15 +257,29 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+// El aviso dura según lo largo del mensaje (antes siempre 2.5 s: los avisos largos, como un error, se iban antes de poder leerlos)
+// y un aviso nuevo no se oculta por el temporizador del anterior.
+// Explica por qué falló la lectura de un archivo y qué hacer (antes era un aviso corto que no decía nada útil).
+function mensajeFalloLectura(err, tipo) {
+  const lib = { PDF: window.pdfjsLib, Excel: window.XLSX, Word: window.mammoth }[tipo];
+  if (!lib) return 'No se pudo cargar el lector de ' + tipo + ' (necesita internet). Revisa tu conexión y recarga la página con Ctrl + Shift + R.';
+  const txt = String((err && (err.message || err.name)) || '');
+  if (/password|encrypt|protegid|contrase/i.test(txt)) return 'El archivo tiene contraseña. Quítasela y vuelve a subirlo.';
+  if (tipo === 'PDF') return 'No se pudo leer ese PDF (puede estar dañado). Prueba con el Excel del mismo documento o súbelo como imagen.';
+  if (tipo === 'Word') return 'No se pudo leer ese Word. Guárdalo otra vez como .docx o usa el Excel del documento.';
+  return 'No se pudo leer ese Excel. Ábrelo y guárdalo otra vez como .xlsx (sin contraseña) y vuelve a subirlo.';
+}
+let toastTimer = null;
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.remove('hidden');
-  setTimeout(() => t.classList.add('hidden'), 2500);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), Math.min(10000, Math.max(2500, String(msg).length * 75)));
 }
 
 // Versión que se ve abajo a la izquierda (para comprobar que la app ya se actualizó).
 // Se cambia en cada publicación.
-const APP_VERSION = '5 dic 2026 · Lectura más precisa de PDF y Excel, comparación con el total y formato Excel renovado';
+const APP_VERSION = '9 dic 2026 · Corrección: subir PDF o Excel ya no se queda sin hacer la cotización';
 
 function showApp() {
   document.getElementById('loginScreen').classList.add('hidden');
@@ -406,6 +420,7 @@ function showView(view) {
   if (view === 'ciclo') prepareCiclo();
   if (view === 'revision') prepareRevision();
   if (view === 'precios') preparePrecios();
+  if (view !== 'recibo') window.__avisosMostrados = null;   // los avisos de "revisa esto" solo valen justo después de generar
   window.scrollTo(0, 0);
 }
 
@@ -937,7 +952,7 @@ async function handlePdfImport(file, event) {
     showToast(rows.length > 0 ? `${rows.length} renglón(es) importados del PDF — revísalos antes de generar` : 'No se detectaron renglones con precio en el PDF');
   } catch (err) {
     console.error('Error al leer el PDF', err);
-    showToast('No se pudo leer el PDF. Intenta con el Excel del mismo documento.');
+    showToast(mensajeFalloLectura(err, 'PDF'));
   }
   event.target.value = '';
 }
@@ -1777,7 +1792,7 @@ async function presuImportExcel(file, event) {
     showToast(rows.length > 0 ? `${rows.length} renglón(es) importados` : 'No se encontraron filas válidas');
   } catch (err) {
     console.error(err);
-    showToast('No se pudo leer el Excel.');
+    showToast(mensajeFalloLectura(err, 'Excel'));
   }
   event.target.value = '';
 }
@@ -1823,7 +1838,7 @@ async function presuImportPdf(file, event) {
       : 'No se detectaron renglones con precio');
   } catch (err) {
     console.error(err);
-    showToast('No se pudo leer el PDF.');
+    showToast(mensajeFalloLectura(err, 'PDF'));
   }
   event.target.value = '';
 }
@@ -1902,7 +1917,7 @@ async function presuImportDocx(file, event) {
     showToast(imported > 0 ? `${imported} renglón(es) importados — revisa antes de generar` : 'No se encontraron tablas con precios en el Word');
   } catch (err) {
     console.error(err);
-    showToast('No se pudo leer el Word.');
+    showToast(mensajeFalloLectura(err, 'Word'));
   }
   event.target.value = '';
 }

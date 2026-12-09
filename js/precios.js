@@ -175,7 +175,7 @@ function preciosRecalcular() {
     if (nombre.length > 2 && costo > 0) pares.push({ nombre, costo });
   });
   PRECIOS.propuestas = armarPropuestas(pares);
-  renderPrecios();
+  renderActualizarPrecios();
 }
 
 // Ajuste por porcentaje a una familia completa del catálogo (por ejemplo "Tekno-Step subió 5 %").
@@ -190,7 +190,7 @@ function preciosPorPorcentaje() {
   if (!pares.length) { showToast('Esa familia no tiene costos guardados para ajustar'); return; }
   PRECIOS.tabla = null; PRECIOS.origen = `Ajuste de ${pct > 0 ? '+' : ''}${pct} % a «${dept}»`; PRECIOS.pdf = false;
   PRECIOS.propuestas = armarPropuestas(pares);
-  renderPrecios();
+  renderActualizarPrecios();
 }
 
 // ---------- Aplicar y deshacer ----------
@@ -212,7 +212,7 @@ async function preciosAplicar() {
   await cargarPreciosCatalogo();
   PRECIOS.propuestas = []; PRECIOS.tabla = null;
   showToast(`Listo: ${sel.length} precios actualizados`);
-  renderPrecios();
+  renderActualizarPrecios();
 }
 async function preciosDeshacer(lote) {
   const filas = ((await sbSelectRaw('catalogo_cambios')) || []).filter(f => f.lote === lote);
@@ -227,7 +227,7 @@ async function preciosDeshacer(lote) {
   }
   for (const f of filas) await sbDelete('catalogo_cambios', f.id);
   await cargarPreciosCatalogo();
-  showToast('Lote deshecho'); renderPrecios();
+  showToast('Lote deshecho'); renderActualizarPrecios();
 }
 
 // ---------- Excel con el catálogo actual (para editar costos y volver a subirlo) ----------
@@ -244,8 +244,8 @@ function preciosBajarExcel() {
 }
 
 // ---------- Pantalla ----------
-function preparePrecios() { cargarPreciosCatalogo().then(renderPrecios); }
-async function renderPrecios() {
+function preparePrecios() { cargarPreciosCatalogo().then(renderActualizarPrecios); }
+async function renderActualizarPrecios() {
   const cont = document.getElementById('view-precios');
   const cambios = (await sbSelectRaw('catalogo_cambios')) || [];
   const lotes = {};
@@ -285,8 +285,8 @@ async function renderPrecios() {
     ${props.length ? `<div class="panel" style="margin-top:18px;"><h3>2 · Revisa los cambios <small class="quote-meta">${escapeHtml(PRECIOS.origen)}</small></h3>
       <div class="revision-resumen"><b>${conMatch.length}</b> productos encontrados · <b id="prMarcados">${marcados}</b> marcados para actualizar · <b>${sin.length}</b> sin coincidencia</div>
       <div class="obra-botones"><button class="btn-accent-sm" style="width:auto;" onclick="preciosAplicar()">Aplicar los marcados</button>
-        <button class="btn-ghost-sm" onclick="PRECIOS.propuestas.forEach(p=>{if(p.item&&!p.igual&&!p.dup)p.marcado=true});renderPrecios()">Marcar todos los que cambian</button>
-        <button class="btn-ghost-sm" onclick="PRECIOS.propuestas.forEach(p=>p.marcado=false);renderPrecios()">Quitar todas las marcas</button></div>
+        <button class="btn-ghost-sm" onclick="PRECIOS.propuestas.forEach(p=>{if(p.item&&!p.igual&&!p.dup)p.marcado=true});renderActualizarPrecios()">Marcar todos los que cambian</button>
+        <button class="btn-ghost-sm" onclick="PRECIOS.propuestas.forEach(p=>p.marcado=false);renderActualizarPrecios()">Quitar todas las marcas</button></div>
       <div style="overflow-x:auto;"><table class="pr-tabla"><tr><th></th><th>En tu lista</th><th>Producto del catálogo</th><th>Costo</th><th>Cambio</th><th>Precio al cliente</th><th></th></tr>${props.map((p, i) => p.item ? fila(p, i) : '').join('')}</table></div>
       ${sin.length ? `<details class="mas-datos"><summary>Sin coincidencia en el catálogo (${sin.length}) <small>no se tocan</small></summary>${sin.map(p => `<div class="quote-meta">• ${escapeHtml(p.nombre)} · ${fmtMoney(p.costo)}</div>`).join('')}
         <p class="ciclo-p">Si son productos nuevos, avísame y los agrego al catálogo; los que ya existen quizá se llaman distinto en la lista.</p></details>` : ''}</div>` : ''}

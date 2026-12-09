@@ -403,7 +403,11 @@ function alMostrarReciboCiclo(quote) {
   const q = lista.find(c => quote.id != null && c.id === quote.id) || lista.find(c => c.folio === quote.folio && c.client === quote.client);
   if (!q) { el.innerHTML = ''; return; }
   const mandada = !!q.enviada_at;
-  el.innerHTML = `<div class="recibo-ciclo-estado">${mandada
+  const avisos = (window.__avisosAlGuardar || []).splice(0);   // se muestran una sola vez, al terminar de guardar
+  if (avisos.length) window.__avisosMostrados = { folio: q.folio, avisos };
+  const vigentes = window.__avisosMostrados && window.__avisosMostrados.folio === q.folio ? window.__avisosMostrados.avisos : [];
+  const avisosHtml = vigentes.map(a => `<div class="ciclo-aviso">${escapeHtml(a)}</div>`).join('');
+  el.innerHTML = `${avisosHtml}<div class="recibo-ciclo-estado">${mandada
       ? `<b>Mandada</b> el ${fmtFechaCorta(q.enviada_at)}${q.canal_envio ? ' por ' + escapeHtml(q.canal_envio) : ''}. Te aviso cuándo darle seguimiento.`
       : '<b>Todavía no se ha mandado.</b> Cuando se la mandes, la app lo anota sola; si se la diste en persona, pulsa «Ya se la mandé».'}
     </div>
@@ -493,16 +497,20 @@ async function folioLibre(folio, editId) {
   if (!folio || lista.some(c => c.folio === folio && c.id !== editId)) return nextFolioNumber(lista);
   return folio;
 }
-// Avisa de lo que haría imposible darle seguimiento o cobrar; la persona decide si guarda así.
+// Revisa lo que haría imposible darle seguimiento o cobrar.
+// NUNCA usa ventanas del navegador (confirm): si se cancelan o el navegador las suprime, la cotización "no se hacía" sin decir nada.
+// Solo detiene el guardado si el total es $0 (casi seguro es un error) y lo dice con un aviso visible; lo demás se guarda
+// y los avisos salen después, en la pantalla de la cotización lista (alMostrarReciboCiclo).
 function confirmarDatosCotizacion(quote) {
-  if (!(Number(quote.total) > 0) &&
-      !confirm('El total de esta cotización es $0.\n\nRevisa que los precios se hayan escrito o leído bien. ¿Guardarla así?')) return false;
+  window.__avisosAlGuardar = [];
+  if (!(Number(quote.total) > 0)) {
+    showToast('El total es $0: revisa que todos los renglones tengan precio y cantidad, y vuelve a generar');
+    return false;
+  }
   const tel = String(quote.phone || '').replace(/\D/g, '');
-  if (tel.length < 10 && !quote.email &&
-      !confirm('Esta cotización no tiene teléfono ni correo del cliente.\n\nSin eso no se le puede mandar por WhatsApp ni darle seguimiento. ¿Guardarla sin teléfono?')) return false;
+  if (tel.length < 10 && !quote.email) window.__avisosAlGuardar.push('No tiene teléfono ni correo del cliente: sin eso no se le puede mandar por WhatsApp ni darle seguimiento. Pulsa «Corregir cotización» para agregarlo.');
   const prob = problemasRenglones(quote.items || []);
-  if (prob.length && !confirm('Hay renglones que se ven raros:\n\n' + prob.slice(0, 6).map(p => '• ' + p.nombre + ': ' + p.aviso).join('\n') +
-      (prob.length > 6 ? '\n…y ' + (prob.length - 6) + ' más' : '') + '\n\n¿Guardar así?')) return false;
+  if (prob.length) window.__avisosAlGuardar.push('Hay ' + prob.length + ' renglón(es) por revisar: ' + prob.slice(0, 4).map(p => p.nombre + ' (' + p.aviso + ')').join('; ') + (prob.length > 4 ? '…' : '') + '. Pulsa «Corregir cotización» para arreglarlos antes de mandarla.');
   return true;
 }
 

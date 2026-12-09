@@ -276,6 +276,7 @@ function bajarExcelCotizacion(id) {
   if (typeof orig !== 'function') return;
   window.readPdfPages = async function () {
     const p = await orig.apply(this, arguments);
+    window.__pdfLeidoOk = true;   // el archivo sí se pudo abrir (si falla, la propia importación ya explicó el error)
     // Poco texto por página = el cuerpo es una imagen (escaneo, foto o un PDF hecho por la propia app, que solo trae encabezado y pie).
     window.__pdfSinTexto = p.reduce((s, l) => s + l.join('').length, 0) / Math.max(1, p.length) < 250;
     return p;
@@ -326,10 +327,11 @@ async function importarPdfEscaneado(file, destino) {
     if (typeof prev !== 'function') return;
     const cuenta = () => destino === 'presu' ? document.querySelectorAll('#presupuestoRows .presu-row').length : document.querySelectorAll('#productRows > .product-row').length;
     window[nombre] = async function (file) {
-      window.__pdfSinTexto = false;
+      window.__pdfSinTexto = false; window.__pdfLeidoOk = false;
       const antes = cuenta();
       const r = await prev.apply(this, arguments);
       if (cuenta() > antes) return r;
+      if (!window.__pdfLeidoOk) return r;   // el PDF no se pudo abrir: la importación ya avisó por qué (no se repite con otra ventana)
       try { if (window.__pdfSinTexto) await importarPdfEscaneado(file, destino); else explicarPdfSinRenglones(false); }
       catch (e) { console.error(e); explicarPdfSinRenglones(true); }
       return r;
@@ -360,10 +362,20 @@ function explicarExcelSinRenglones() {
     if (typeof prev !== 'function') return;
     const cuenta = () => destino === 'presu' ? document.querySelectorAll('#presupuestoRows .presu-row').length : document.querySelectorAll('#productRows > .product-row').length;
     window[nombre] = async function () {
+      window.__excelLeidoOk = false;
       const antes = cuenta();
       const r = await prev.apply(this, arguments);
-      if (cuenta() <= antes) explicarExcelSinRenglones();
+      if (cuenta() <= antes && window.__excelLeidoOk) explicarExcelSinRenglones();   // si el Excel no se pudo abrir, la importación ya explicó el error
       return r;
     };
+  });
+})();
+
+// Marca que un Excel sí se pudo abrir (para no mezclar "no se pudo leer" con "no tiene renglones").
+(function enlazarLecturaExcel() {
+  ['leerExcelCompleto', 'readSheetRows'].forEach(nombre => {
+    const orig = window[nombre];
+    if (typeof orig !== 'function') return;
+    window[nombre] = async function () { const r = await orig.apply(this, arguments); window.__excelLeidoOk = true; return r; };
   });
 })();
