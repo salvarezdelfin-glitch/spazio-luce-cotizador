@@ -254,10 +254,11 @@ async function cicloReabrir(id) {
 }
 
 // ---------- Mis cotizaciones ----------
+// Al escribir en el buscador se revisan TODAS, sin importar el filtro de arriba (antes una ganada o
+// perdida no salía si estaba puesto "Necesitan acción").
 function cicloFiltrar(lista) {
-  const t = dirNorm(cicloBusqueda);
+  if (cicloBusqueda.trim()) return lista.filter(q => cotizacionCoincide(q, cicloBusqueda));
   return lista.filter(q => {
-    if (t && !dirNorm([q.client, q.folio, q.phone, q.address].join(' ')).includes(t)) return false;
     const e = cicloEtapa(q);
     switch (cicloFiltro) {
       case 'accion': return e === 'pormandar' || cicloToca(q) || (e === 'espera' && typeof propuestaAceptada === 'function' && !!propuestaAceptada(q));
@@ -320,26 +321,42 @@ function cicloFilaHtml(q) {
       <span class="pill ${ETAPA_PILL[e]}">${ETAPA_TXT[e]}${toca ? ' · toca seguimiento' : ''}</span>
     </div>
     <div class="ciclo-estado">${cicloEstadoTexto(q)}</div>
+    ${cicloIncluyeHtml(q)}
     ${typeof propuestaEstadoHtml === 'function' ? propuestaEstadoHtml(q) : ''}
     ${typeof cuentaResumenHtml === 'function' ? cuentaResumenHtml(q) : ''}
     <div class="ciclo-fila-botones">${cicloBotonesFila(q)}</div>
   </div>`;
 }
-function prepareCiclo() { renderCiclo(); }
-function cicloSetFiltro(f) { cicloFiltro = f; renderCiclo(); }
+// Cuando se encontró por lo que lleva adentro, se dice cuál renglón fue.
+function cicloIncluyeHtml(q) {
+  if (!cicloBusqueda.trim()) return '';
+  const hit = cotizacionCoincide(q, cicloBusqueda);
+  if (!hit || !hit.renglon) return '';
+  return `<div class="ciclo-incluye">Incluye: <b>${escapeHtml(hit.renglon.name)}</b> · ${fmtMoney(hit.renglon.importe)}</div>`;
+}
+function cicloHallazgoHtml(cuantas) {
+  if (!cicloBusqueda.trim()) return '';
+  return `<span>${cuantas} ${cuantas === 1 ? 'encontrada' : 'encontradas'} entre todas tus cotizaciones</span>
+    <button type="button" class="link-btn" onclick="cicloSetFiltro(cicloFiltro)">Borrar búsqueda</button>`;
+}
+function prepareCiclo() { cicloBusqueda = ''; renderCiclo(); }
+function cicloSetFiltro(f) { cicloFiltro = f; cicloBusqueda = ''; renderCiclo(); }
 function cicloBuscar(v) { cicloBusqueda = v; renderCiclo(true); }
 function renderCiclo(sinReconstruir) {
   const cont = document.getElementById('view-ciclo');
   const todas = window.__cotizaciones || [];
   const cnt = cicloConteos(todas);
   const chips = [['accion', 'Necesitan acción'], ['pormandar', 'Por mandar'], ['espera', 'Esperando respuesta'], ['ganada', 'Ganadas'], ['perdida', 'Perdidas'], ['todas', 'Todas']];
-  const chipsHtml = chips.map(([k, t]) => `<button class="ciclo-chip${cicloFiltro === k ? ' activo' : ''}" onclick="cicloSetFiltro('${k}')">${t} <b>${cnt[k]}</b></button>`).join('');
+  const buscando = !!cicloBusqueda.trim();
+  const chipsHtml = chips.map(([k, t]) => `<button class="ciclo-chip${!buscando && cicloFiltro === k ? ' activo' : ''}" onclick="cicloSetFiltro('${k}')">${t} <b>${cnt[k]}</b></button>`).join('');
   const lista = cicloFiltrar(todas);
-  const filas = lista.length ? lista.map(cicloFilaHtml).join('')
-    : `<div class="empty-state">${cicloFiltro === 'accion' && todas.length ? 'No hay nada pendiente por hacer. ¡Todo al día!' : 'No hay cotizaciones en esta lista.'}</div>`;
+  const vacio = buscando ? `No encontré ninguna con «${escapeHtml(cicloBusqueda.trim())}». Prueba con una sola palabra: el nombre del cliente o lo que llevaba.`
+    : cicloFiltro === 'accion' && todas.length ? 'No hay nada pendiente por hacer. ¡Todo al día!' : 'No hay cotizaciones en esta lista.';
+  const filas = lista.length ? lista.map(cicloFilaHtml).join('') : `<div class="empty-state">${vacio}</div>`;
   if (sinReconstruir && document.getElementById('cicloLista')) {
     document.getElementById('cicloLista').innerHTML = filas;
     document.getElementById('cicloChips').innerHTML = chipsHtml;
+    document.getElementById('cicloHallazgo').innerHTML = cicloHallazgoHtml(lista.length);
     return;
   }
   cont.innerHTML = `
@@ -348,7 +365,8 @@ function renderCiclo(sinReconstruir) {
       <button class="btn-accent-sm" onclick="showView('cotizador')">+ Nueva cotización</button>
     </div>
     <div class="ciclo-aviso"><b>¿No encuentras el archivo PDF en la computadora? No hace falta buscarlo.</b> Busca aquí al cliente y pulsa <b>Abrir / mandar PDF</b>: el PDF se vuelve a hacer al momento, igualito, y desde ahí lo mandas por WhatsApp o lo guardas.</div>
-    <div class="input-wrap ciclo-buscar"><input id="cicloBuscar" type="search" placeholder="Buscar por nombre del cliente, folio o teléfono" value="${escapeHtml(cicloBusqueda)}" oninput="cicloBuscar(this.value)" /></div>
+    <div class="input-wrap ciclo-buscar"><input id="cicloBuscar" type="search" autocomplete="off" placeholder="Escribe el cliente o lo que llevaba: persiana, herrería…" value="${escapeHtml(cicloBusqueda)}" oninput="cicloBuscar(this.value)" /></div>
+    <div class="ciclo-hallazgo" id="cicloHallazgo">${cicloHallazgoHtml(lista.length)}</div>
     <div class="ciclo-chips" id="cicloChips">${chipsHtml}</div>
     <div id="cicloLista">${filas}</div>`;
 }

@@ -175,3 +175,47 @@ test('enlace del cliente: lo que se comparte nunca lleva costos, teléfono ni co
   assert.ok(!/5511112222|a@a\.com|"lab|priceBox/.test(snap), snap);
   assert.ok(/2 cajas/.test(snap));
 });
+
+// ---------- Buscar cotizaciones y precios ----------
+function entornoBuscar() {
+  const ctx = entorno();
+  run(ctx, extraer(app, 'normalizeText') + '\nconst QUICKADD_STOPWORDS=["de","la","el"];\n' + extraer(app, 'searchCatalogList'));
+  vm.runInContext(leer('js/buscar.js'), ctx, { filename: 'js/buscar.js' });
+  run(ctx, `window.__cotizaciones = [
+    {id:1, client:'Ana López', folio:'SL-0009', phone:'55 1234 5678', fecha:'2026-12-20', estatus:'Rechazada', subtotal:1000, total:1160,
+      items:[{name:'Impermeabilización de azotea', section:'Impermeabilización', unit:'m²', qty:10, price:100, importe:1000}]},
+    {id:2, client:'Beto', folio:'SL-0008', fecha:'2026-11-01', estatus:'Aprobada', subtotal:900, total:900,
+      items:[{name:'Impermeabilización de azotea', section:'Impermeabilización', unit:'m²', qty:10, price:90, importe:900}]},
+    {id:3, client:'Carla', folio:'SL-0007', fecha:'2026-10-01', estatus:'Enviada', subtotal:1000, total:1000,
+      items:[{name:'Screen 5%', dept:'Persianas · Screen', section:'', pricePerM2:500, ancho:1, alto:2, m2:2, importe:1000}]},
+  ];`);
+  return ctx;
+}
+
+test('buscar cotizaciones: por cliente, por lo que llevan (sin acentos ni plural) y por teléfono', () => {
+  const ctx = entornoBuscar();
+  const ids = t => run(ctx, `window.__cotizaciones.filter(q => cotizacionCoincide(q, ${JSON.stringify(t)})).map(q => q.id).join(',')`);
+  assert.equal(ids('ana'), '1');
+  assert.equal(ids('impermeabilizacion'), '1,2');
+  assert.equal(ids('persianas'), '3');
+  assert.equal(ids('carla persiana'), '3');
+  assert.equal(ids('5512345678'), '1');
+  assert.equal(ids('herrería'), '');
+});
+
+test('buscar mientras hay un filtro puesto revisa todas las cotizaciones', () => {
+  const ctx = entornoBuscar();
+  assert.equal(run(ctx, `cicloFiltro='accion'; cicloBusqueda='ana'; cicloFiltrar(window.__cotizaciones).map(q=>q.id).join(',')`), '1');
+});
+
+test('precios ya cotizados: suma el IVA que se le sumó al total y recuerda a cuánto se vendió', () => {
+  const ctx = entornoBuscar();
+  const g = JSON.parse(run(ctx, `JSON.stringify(preciosCotizados('impermeabilización azotea', null))`));
+  assert.equal(g.length, 1);
+  assert.equal(g[0].precio, 116);          // presupuesto con IVA sumado: 100 -> 116
+  assert.equal(g[0].vendidoEn, 90);
+  assert.equal(g[0].cliente, 'Ana López');
+  assert.equal(g[0].resultado, 'no se vendió');
+  // En una cotización de catálogo el precio ya trae IVA: no se vuelve a sumar.
+  assert.equal(run(ctx, `preciosCotizados('screen', null)[0].precio`), 500);
+});

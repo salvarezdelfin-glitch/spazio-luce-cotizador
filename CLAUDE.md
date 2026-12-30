@@ -20,7 +20,7 @@ contactos, contabilidad, reportes y CRM. **JavaScript puro (sin build) + Supabas
 
 ## Estructura
 - `index.html` — la app (login, menú, todas las pantallas y ventanas emergentes). Los scripts se cargan al final, en este orden:
-  `catalog.js`, `importers.js`, `app.js`, `directorio.js`, `prospectos.js`, `margen.js`, `condiciones.js`, `facil.js`, `guardar-en-carpeta.js`, `ciclo.js`, `obras.js`, `plantillas.js`, `calidad.js`, `precios.js`, `propuestas.js`.
+  `catalog.js`, `importers.js`, `app.js`, `directorio.js`, `prospectos.js`, `margen.js`, `condiciones.js`, `facil.js`, `guardar-en-carpeta.js`, `buscar.js`, `ciclo.js`, `obras.js`, `plantillas.js`, `calidad.js`, `precios.js`, `propuestas.js`.
 - `js/app.js` — núcleo: acceso a Supabase (`sbSelectRaw/sbInsert/sbUpdate/sbDelete`, con listas permitidas: `SB_TABLES`, `sbId`, `sbOrder`),
   Dashboard/Inicio, Cotizador (catálogo, filas por pieza / por caja-m² / por m² de persiana), Presupuestos, recibo (hoja de la cotización),
   Contabilidad, Reportes, seguimiento, login.
@@ -34,6 +34,7 @@ contactos, contabilidad, reportes y CRM. **JavaScript puro (sin build) + Supabas
 - `js/margen.js` — “Ajuste de precios” de Presupuestos (÷ 0.70 o × 1.30 sobre precios originales de proveedor). **Es solo interno**: no se
   imprime ni se guarda ningún rastro en la cotización.
 - `js/facil.js` — letra grande, barra fija con total, ayuda, avisos, hoja blanca/negra, aviso de versión nueva.
+- `js/buscar.js` — encontrar cosas: buscador del Inicio (cotizaciones, clientes, precios cotizados y del catálogo, con «Cotizar» de un toque), sugerencias de precio al escribir un concepto en Presupuesto a mano (con historial: a quién, cuándo, si se vendió) y la búsqueda de «Mis cotizaciones» (todas, también por lo que llevan). Solo lee datos.
 - `js/ciclo.js` — ciclo de cada cotización (por mandar → esperando respuesta → ganada/perdida): vista **Mis cotizaciones**, panel **Qué hacer hoy** del Inicio,
   seguimiento con registro, "Se ganó / Se perdió", estado en la pantalla "Cotización lista" (se engancha envolviendo `alMostrarRecibo` y `enviarCotizacionPorWhatsApp`, por eso
   se carga después de `guardar-en-carpeta.js`), **Revisar datos**, y los avisos al guardar (`folioLibre`, `confirmarDatosCotizacion`). También trae la ventana emergente `cicloModal`.

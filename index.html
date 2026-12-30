@@ -118,6 +118,11 @@
         </div>
         <button class="btn-accent-sm" onclick="showView('cotizador')">+ Nueva cotización</button>
       </div>
+      <div class="inicio-buscar">
+        <label for="inicioBuscar">¿Qué buscas?</label>
+        <div class="input-wrap"><input id="inicioBuscar" type="search" autocomplete="off" placeholder="Un cliente, una cotización o un precio" oninput="inicioBuscarCambio(this.value)" onfocus="inicioBuscarCambio(this.value)" /></div>
+        <div id="inicioResultados"></div>
+      </div>
       <div class="inicio-titulo">¿Qué quieres hacer?</div>
       <div class="inicio-acciones">
         <button class="inicio-btn inicio-principal" onclick="showView('cotizador')"><span class="ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><b>Hacer una cotización</b><small>Eliges productos del catálogo</small></button>
@@ -231,6 +236,11 @@
         <div class="ayuda-bloque" id="ayuda-presupuesto">
           <h3>Hacer un presupuesto a mano</h3>
           <p>Pulsa <b>Presupuesto a mano</b>. Escribe el cliente y agrega renglones con <b>+ Agregar renglón manual</b> (cada uno con su Concepto, cantidad y precio). También puedes subir un Excel, PDF, Word o una foto de un presupuesto.</p>
+          <p>Al escribir el Concepto salen los precios que ya cotizaste y los del catálogo: <b>toca uno</b> y se pone el precio solo. Lo puedes cambiar.</p>
+        </div>
+        <div class="ayuda-bloque" id="ayuda-buscar">
+          <h3>Buscar una cotización o un precio</h3>
+          <p>En el <b>Inicio</b>, escribe en <b>¿Qué buscas?</b> el nombre del cliente o lo que necesitas (por ejemplo "persiana"). Salen las cotizaciones, los clientes y los precios. Toca el que quieras.</p>
         </div>
         <div class="ayuda-bloque" id="ayuda-directorio">
           <h3>Buscar un teléfono o una dirección</h3>
@@ -728,6 +738,7 @@
 <script src="js/condiciones.js"></script>
 <script src="js/facil.js"></script>
 <script src="js/guardar-en-carpeta.js" data-app="spazio-luce" data-cliente="client" data-carpeta-sugerida="Documentos\Spazio Luce\02 Clientes y Cotizaciones"></script>
+<script src="js/buscar.js"></script>
 <script src="js/ciclo.js"></script>
 <script src="js/obras.js"></script>
 <script src="js/plantillas.js"></script>
